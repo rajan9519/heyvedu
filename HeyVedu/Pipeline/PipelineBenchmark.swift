@@ -3,8 +3,9 @@
 import Darwin
 import Foundation
 
-/// Debug harness: `HeyVedu.app/Contents/MacOS/HeyVedu --pipeline-benchmark <audio files…>`
-/// loads the speech model and Vedu Scribe, runs each clip through transcription and cleanup
+/// Debug harness: `HeyVedu.app/Contents/MacOS/HeyVedu --pipeline-benchmark [engine] <audio files…>`
+/// loads the speech model and a Vedu Scribe engine (Swift unless `engine` is a
+/// `TextCleaner.Engine` raw value such as `dictationModelPro`), runs each clip through transcription and cleanup
 /// the way a dictation would, prints timings and memory, and exits. Feeds the homepage numbers.
 /// Make clips with `say -r 150 -o clip.wav --data-format=LEF32@16000 "…"`.
 enum PipelineBenchmark {
@@ -16,9 +17,10 @@ enum PipelineBenchmark {
     private static let speakingWPM = 150.0
 
     static func run() async {
-        let files = CommandLine.arguments
-            .drop { $0 != flag }.dropFirst()
-            .map { URL(filePath: $0) }
+        var arguments = Array(CommandLine.arguments.drop { $0 != flag }.dropFirst())
+        let engine = arguments.first.flatMap(TextCleaner.Engine.init(rawValue:))
+        if engine != nil { arguments.removeFirst() }
+        let files = arguments.map { URL(filePath: $0) }
         guard !files.isEmpty else { return print("usage: \(flag) <audio files…>") }
         let baseline = footprint()
 
@@ -26,7 +28,7 @@ enum PipelineBenchmark {
         let cleaner = TextCleaner()
         let savedEngine = cleaner.engine
         defer { cleaner.engine = savedEngine }  // don't change the user's persisted choice
-        cleaner.engine = .defaultEngine
+        cleaner.engine = engine ?? .defaultEngine
         speech.prepare()
         let loadStarted = ContinuousClock.now
         while !speech.isReady || cleaner.availability != .available {
@@ -34,7 +36,7 @@ enum PipelineBenchmark {
             if case .failed(let reason) = cleaner.modelState { return print("cleanup failed: \(reason)") }
             try? await Task.sleep(for: .milliseconds(200))
         }
-        print("Models ready after \(seconds(ContinuousClock.now - loadStarted))s (\(cleaner.engine.title))")
+        print("Models ready after \(seconds(ContinuousClock.now - loadStarted))s (\(cleaner.engine.name))")
         let loaded = footprint()
 
         var totalWords = 0.0, totalAudio = 0.0, totalProcessing = 0.0

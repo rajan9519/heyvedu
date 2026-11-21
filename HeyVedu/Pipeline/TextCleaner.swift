@@ -6,7 +6,8 @@ import os
 
 /// Rewrites raw transcripts as the speaker intended: applies self-corrections, removes
 /// fillers, fixes grammar and punctuation. Interchangeable engines, each a `CleanupBackend`:
-/// - Vedu Scribe (default): our own Qwen3.5-0.8B fine-tune, on-device with MLX.
+/// - Vedu Scribe Swift (default): our own Qwen3.5-0.8B fine-tune, on-device with MLX.
+/// - Vedu Scribe Pro: the same fine-tune on Qwen3.5-2B; more accurate, somewhat slower.
 /// - Apple Intelligence: on-device Foundation Model (text never leaves the Mac).
 ///
 /// There is no timeout: slow responses are awaited. The engine's output is used as is; only
@@ -14,9 +15,11 @@ import os
 /// used, so a dictation is never lost.
 @Observable
 final class TextCleaner {
-    /// Raw values are persisted; keep them stable.
+    /// Raw values are persisted (settings and history); keep them stable. `dictationModel` is
+    /// Vedu Scribe Swift, the 0.8B that was the only Vedu Scribe before Pro.
     enum Engine: String, CaseIterable, Identifiable {
         case dictationModel
+        case dictationModelPro
         case appleIntelligence
 
         static let defaultEngine = Engine.dictationModel
@@ -25,14 +28,36 @@ final class TextCleaner {
 
         var name: String {
             switch self {
-            case .dictationModel: return "Vedu Scribe"
+            case .dictationModel: return "Vedu Scribe Swift"
+            case .dictationModelPro: return "Vedu Scribe Pro"
             case .appleIntelligence: return "Apple Intelligence"
             }
         }
 
         var title: String {
             switch self {
-            case .dictationModel, .appleIntelligence: return "\(name) (on-device)"
+            case .dictationModel: return "\(name) (default)"
+            case .dictationModelPro, .appleIntelligence: return name
+            }
+        }
+
+        /// One line under the picker: what the engine is good at and what it costs.
+        var summary: String {
+            switch self {
+            case .dictationModel:
+                return "Fast and good for most dictations. Runs on your Mac; about 560 MB."
+            case .dictationModelPro:
+                return "Most accurate: better with names, self-corrections and punctuation. A little slower than Swift. Runs on your Mac; 1.3 GB download, about 1.7 GB of memory while in use."
+            case .appleIntelligence:
+                return "Apple's on-device model. Doesn't use your tone settings or dictionary."
+            }
+        }
+
+        /// HeyVedu's own model, trained for tone, layout and the personal dictionary.
+        var isVeduScribe: Bool {
+            switch self {
+            case .dictationModel, .dictationModelPro: return true
+            case .appleIntelligence: return false
             }
         }
 
@@ -41,7 +66,7 @@ final class TextCleaner {
 
         var isSupported: Bool {
             switch self {
-            case .dictationModel: return true
+            case .dictationModel, .dictationModelPro: return true
             case .appleIntelligence:
                 if #available(macOS 26, *) { return true }
                 return false
@@ -50,7 +75,8 @@ final class TextCleaner {
 
         fileprivate func makeBackend() -> any CleanupBackend {
             switch self {
-            case .dictationModel: return DictationModelBackend()
+            case .dictationModel: return DictationModelBackend(variant: .swift)
+            case .dictationModelPro: return DictationModelBackend(variant: .pro)
             case .appleIntelligence:
                 if #available(macOS 26, *) { return AppleIntelligenceBackend() }
                 return UnsupportedBackend(reason: "Apple Intelligence requires macOS 26 or later")

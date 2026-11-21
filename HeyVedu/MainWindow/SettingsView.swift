@@ -132,6 +132,9 @@ private struct GeneralSettings: View {
                     }
                 }
                 .disabled(!cleaner.isEnabled)
+                if cleaner.isEnabled {
+                    Text(cleaner.engine.summary).formNote()
+                }
                 if cleaner.isEnabled, case .unavailable(let reason) = cleaner.availability {
                     Label("\(reason). Pasting raw transcripts until it's ready.", systemImage: "info.circle")
                         .foregroundStyle(.secondary)
@@ -200,13 +203,13 @@ private struct GeneralSettings: View {
 }
 
 /// The tone per destination; formal for email and work chat until changed. Only Vedu
-/// Scribe was trained for it.
+/// Scribe (Swift and Pro) was trained for it.
 private struct ToneSettings: View {
     let style: WritingStyle
     let cleaner: TextCleaner
 
     var body: some View {
-        let applies = cleaner.isEnabled && cleaner.engine == .dictationModel
+        let applies = cleaner.isEnabled && cleaner.engine.isVeduScribe
         Section {
             ForEach(Destination.allCases, id: \.self) { destination in
                 Picker(selection: Binding(get: { style.tone(for: destination) }, set: { style.setTone($0, for: destination) })) {

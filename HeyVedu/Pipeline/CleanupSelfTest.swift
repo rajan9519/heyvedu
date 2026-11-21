@@ -4,7 +4,7 @@ import Foundation
 /// Debug harness: `HeyVedu.app/Contents/MacOS/HeyVedu --cleanup-selftest [engine]
 /// [--context all|workChat,email+formal,…]` runs fixed phrases through the
 /// cleaner, prints the results, and exits. `engine` is a `TextCleaner.Engine` raw value
-/// (`dictationModel`, `appleIntelligence`); Vedu Scribe by default. With `--context`, the
+/// (`dictationModel`, `dictationModelPro`, `appleIntelligence`); Vedu Scribe Swift by default. With `--context`, the
 /// destination phrases run under each listed context in turn (`all` for every destination with
 /// its default tone), so their outputs can be compared. With `--vocab`, the vocab phrases run
 /// against a canned demo dictionary (never the user's), under `--context`'s contexts or a
@@ -98,14 +98,14 @@ enum CleanupSelfTest {
             let started = ContinuousClock.now
             while cleaner.availability != .available {
                 if case .failed(let reason) = cleaner.modelState {
-                    print("\(cleaner.engine.title) unavailable: \(reason)")
+                    print("\(cleaner.engine.name) unavailable: \(reason)")
                     return
                 }
                 try? await Task.sleep(for: .milliseconds(200))
             }
-            print("\(cleaner.engine.title) ready after \(started.duration(to: .now))")
+            print("\(cleaner.engine.name) ready after \(started.duration(to: .now))")
         }
-        print("Engine: \(cleaner.engine.title) · availability: \(cleaner.availability)")
+        print("Engine: \(cleaner.engine.name) · availability: \(cleaner.availability)")
         if arguments.contains(vocabFlag) {
             await runVocab(arguments: arguments, cleaner: cleaner)
             return

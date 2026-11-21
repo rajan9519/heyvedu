@@ -20,8 +20,9 @@ connection only for the initial build and model downloads.
   FluidAudio and Core ML.
 - Removes fillers and false starts, applies self-corrections, and fixes
   punctuation and capitalization.
-- Offers local cleanup with Vedu Scribe, HeyVedu's own model (the default), or
-  Apple Intelligence.
+- Offers local cleanup with Vedu Scribe, HeyVedu's own model, in two sizes:
+  Swift (the default, fast) and Pro (most accurate). Apple Intelligence is
+  also available.
 - Writes names and terms from your personal dictionary exactly as you spell
   them, and expands spoken snippets into saved text.
 - Lets you select any connected microphone and follows device changes.
@@ -137,7 +138,8 @@ The first launch downloads and prepares these models:
 - Parakeet speech recognition: about 600 MB
 - Silero voice activity detection, which finds where you're speaking: about 1 MB,
   fetched after Parakeet
-- Vedu Scribe transcript cleanup: about 560 MB
+- Vedu Scribe Swift transcript cleanup: about 560 MB (Vedu Scribe Pro, if you
+  choose it: about 1.3 GB instead)
 
 These downloads come from Hugging Face. They contain model files only; no audio
 or transcript is uploaded. Later launches use the cached copies.
@@ -220,7 +222,8 @@ sections link there until you do.
 
 | Engine | Where it runs | Notes |
 | --- | --- | --- |
-| **Vedu Scribe** | On your Mac | Default. HeyVedu's own cleanup model, a Qwen3.5-0.8B fine-tune ([model card](https://huggingface.co/heyvedu/vedu-scribe-0.8b)). English-only; downloads about 560 MB on first use. |
+| **Vedu Scribe Swift** | On your Mac | Default. Fast and good for most dictations. HeyVedu's own cleanup model, a Qwen3.5-0.8B fine-tune ([model card](https://huggingface.co/heyvedu/vedu-scribe-0.8b)). English-only; downloads about 560 MB on first use. |
+| **Vedu Scribe Pro** | On your Mac | Most accurate: better with names, self-corrections and punctuation (about 6–12% fewer word errors than Swift in our tests). The same training on Qwen3.5-2B ([model card](https://huggingface.co/heyvedu/vedu-scribe-2b)), a little slower (up to about twice the latency). English-only; downloads about 1.3 GB and uses about 1.7 GB of memory while in use. |
 | **Apple Intelligence** | On your Mac | Uses Apple's on-device Foundation Model. Falls back to the raw transcript if the model is unavailable. |
 
 Choose the engine in the window's **General** section. The **Models** section shows

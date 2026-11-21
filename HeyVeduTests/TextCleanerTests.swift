@@ -146,3 +146,21 @@ struct SentenceChunkerTests {
         #expect(chunks.joined(separator: " ") == text)
     }
 }
+
+struct CleanupEngineTests {
+    /// Raw values are saved in settings and history; changing one would reset users' choice.
+    @Test func rawValuesStayStable() {
+        #expect(TextCleaner.Engine.allCases.map(\.rawValue) == ["dictationModel", "dictationModelPro", "appleIntelligence"])
+        #expect(TextCleaner.Engine.defaultEngine == .dictationModel)
+    }
+
+    @Test func bothVeduScribeSizesTakeToneAndVocabulary() {
+        #expect(TextCleaner.Engine.dictationModel.isVeduScribe)
+        #expect(TextCleaner.Engine.dictationModelPro.isVeduScribe)
+        #expect(!TextCleaner.Engine.appleIntelligence.isVeduScribe)
+    }
+
+    @Test func proIsAlwaysSupported() {
+        #expect(TextCleaner.Engine.supported.starts(with: [.dictationModel, .dictationModelPro]))
+    }
+}
