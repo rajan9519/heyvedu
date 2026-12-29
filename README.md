@@ -26,8 +26,9 @@ connection only for the initial build and model downloads.
 - Writes names and terms from your personal dictionary exactly as you spell
   them, and expands spoken snippets into saved text.
 - Lets you select any connected microphone and follows device changes.
-- Keeps no dictation history and never writes recorded audio to disk. Only the
-  last result stays in memory, for five minutes, so you can paste it again.
+- Keeps no dictation history unless you turn it on, and never writes recorded audio
+  to disk. By default only the last result stays in memory, for five minutes, so you
+  can paste it again.
 
 For example:
 
@@ -251,10 +252,12 @@ transcript instead and tells you why.
 Open the window's **Dictionary** section to list words HeyVedu should always write
 your way: names, product terms and jargon. For each word you can add other ways
 the transcript writes it under **Also heard as**, one at a time (press Return
-after each), such as “hey vedu” or “Hey, we do” for HeyVedu, or “teh” for the.
+after each), such as “hey vedu” or “hay vedu” for HeyVedu, or “teh” for the.
 Because each one is entered separately, an alternative can contain a comma.
-Punctuation between words doesn't matter when matching, so “hey we do” also
-catches “Hey, we do.”
+Punctuation between words doesn't matter when matching, so “hey vedu” also
+catches “Hey, Vedu.” Every match is replaced, so don't add phrases you say
+normally: “hey we do” for HeyVedu would turn “Hey, we do need to leave” into
+“HeyVedu need to leave”.
 
 After cleanup, every match is replaced with your spelling. If a cleanup engine
 changes a listed word, HeyVedu pastes the raw transcript for that part instead.
