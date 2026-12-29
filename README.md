@@ -84,6 +84,9 @@ To build and launch the same Debug app without Xcode's UI:
 ./scripts/run.sh
 ```
 
+Debug builds run cleanup 2–4 times slower than a release. To try the app at its real
+speed, use `./scripts/run.sh --fast`.
+
 If `xcode-select` points to Command Line Tools instead of Xcode, set
 `DEVELOPER_DIR` for that invocation:
 
