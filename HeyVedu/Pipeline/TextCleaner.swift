@@ -10,8 +10,8 @@ import os
 /// - Vedu Scribe Pro: the same fine-tune on Qwen3.5-2B; more accurate, somewhat slower.
 /// - Apple Intelligence: on-device Foundation Model (text never leaves the Mac).
 ///
-/// There is no timeout: slow responses are awaited. The engine's output is used as is; only
-/// when an engine cannot produce text (unavailable, refusal, error) is the raw transcript
+/// There is no timeout: slow responses are awaited. The engine's output is used as is, except
+/// that `NameGuard` puts back names it swapped for others; only when an engine cannot produce text (unavailable, refusal, error) is the raw transcript
 /// used, so a dictation is never lost.
 @Observable
 final class TextCleaner {
@@ -266,7 +266,9 @@ final class TextCleaner {
             do {
                 var chunkContext = context
                 chunkContext.vocab = vocabulary.terms(for: chunk)
-                let cleaned = try await backend.clean(chunk, instructions: instructions, context: chunkContext)
+                let cleaned = NameGuard.restoringNames(
+                    from: chunk, in: try await backend.clean(chunk, instructions: instructions, context: chunkContext),
+                    vocabulary: chunkContext.vocab)
                 // Empty is valid: filler-only speech ("um") has no written form.
                 if !cleaned.isEmpty { outputs.append(cleaned) }
             } catch {
