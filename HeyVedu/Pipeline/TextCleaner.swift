@@ -11,8 +11,9 @@ import os
 /// - Apple Intelligence: on-device Foundation Model (text never leaves the Mac).
 ///
 /// There is no timeout: slow responses are awaited. The engine's output is used as is, except
-/// that `NameGuard` puts back names it swapped for others; only when an engine cannot produce text (unavailable, refusal, error) is the raw transcript
-/// used, so a dictation is never lost.
+/// that `NameGuard` puts back names it swapped for others and `SpokenAmounts` protects amounts
+/// said in two parts; only when an engine cannot produce text (unavailable, refusal, error)
+/// is the raw transcript used, so a dictation is never lost.
 @Observable
 final class TextCleaner {
     /// Raw values are persisted (settings and history); keep them stable. `dictationModel` is
@@ -266,9 +267,10 @@ final class TextCleaner {
             do {
                 var chunkContext = context
                 chunkContext.vocab = vocabulary.terms(for: chunk)
-                let cleaned = NameGuard.restoringNames(
-                    from: chunk, in: try await backend.clean(chunk, instructions: instructions, context: chunkContext),
-                    vocabulary: chunkContext.vocab)
+                let output = try await backend.clean(
+                    SpokenAmounts.joined(chunk), instructions: instructions, context: chunkContext)
+                let cleaned = SpokenAmounts.restoringParts(
+                    from: chunk, in: NameGuard.restoringNames(from: chunk, in: output, vocabulary: chunkContext.vocab))
                 // Empty is valid: filler-only speech ("um") has no written form.
                 if !cleaned.isEmpty { outputs.append(cleaned) }
             } catch {
