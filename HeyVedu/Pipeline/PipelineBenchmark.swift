@@ -63,7 +63,7 @@ enum PipelineBenchmark {
                          file.lastPathComponent, words, recording.duration,
                          seconds(transcribed - started), seconds(finished - transcribed),
                          result.fallbackReason.map { " · fallback: \($0)" } ?? ""))
-            print("  OUT: \(result.text)")
+            print("  HEARD: \(transcript)\n  OUT: \(result.text)")
         }
 
         let peak = peakFootprint()
