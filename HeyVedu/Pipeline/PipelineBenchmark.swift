@@ -3,8 +3,8 @@
 import Darwin
 import Foundation
 
-/// Debug harness: `HeyVedu.app/Contents/MacOS/HeyVedu --pipeline-benchmark [engine] <audio files…>`
-/// loads the speech model and a Vedu Scribe engine (Swift unless `engine` is a
+/// Debug harness: `HeyVedu.app/Contents/MacOS/HeyVedu --pipeline-benchmark [speech] [engine] <audio files…>`
+/// loads a speech model (Parakeet unless `speech` is `cohereNano`) and a Vedu Scribe engine (Swift unless `engine` is a
 /// `TextCleaner.Engine` raw value such as `dictationModelPro`), runs each clip through transcription and cleanup
 /// the way a dictation would, prints timings and memory, and exits. Feeds the homepage numbers.
 /// Make clips with `say -r 150 -o clip.wav --data-format=LEF32@16000 "…"`.
@@ -18,13 +18,18 @@ enum PipelineBenchmark {
 
     static func run() async {
         var arguments = Array(CommandLine.arguments.drop { $0 != flag }.dropFirst())
+        // Its own settings, so the user's chosen speech model doesn't change the result or get changed.
+        let settings = UserDefaults(suiteName: "com.heyvedu.app.benchmark")!
+        let speechChoice = arguments.first.flatMap(SpeechModel.Choice.init(rawValue:))
+        if speechChoice != nil { arguments.removeFirst() }
+        settings.set((speechChoice ?? .defaultChoice).rawValue, forKey: "speechModel")
         let engine = arguments.first.flatMap(TextCleaner.Engine.init(rawValue:))
         if engine != nil { arguments.removeFirst() }
         let files = arguments.map { URL(filePath: $0) }
         guard !files.isEmpty else { return print("usage: \(flag) <audio files…>") }
         let baseline = footprint()
 
-        let speech = SpeechModel()
+        let speech = SpeechModel(defaults: settings)
         let cleaner = TextCleaner()
         let savedEngine = cleaner.engine
         defer { cleaner.engine = savedEngine }  // don't change the user's persisted choice
@@ -36,7 +41,7 @@ enum PipelineBenchmark {
             if case .failed(let reason) = cleaner.modelState { return print("cleanup failed: \(reason)") }
             try? await Task.sleep(for: .milliseconds(200))
         }
-        print("Models ready after \(seconds(ContinuousClock.now - loadStarted))s (\(cleaner.engine.name))")
+        print("Models ready after \(seconds(ContinuousClock.now - loadStarted))s (\(speech.choice.name), \(cleaner.engine.name))")
         let loaded = footprint()
 
         var totalWords = 0.0, totalAudio = 0.0, totalProcessing = 0.0

@@ -1,0 +1,19 @@
+# Dictionary used for the comparison: the term, then other ways it gets written, split by |
+HeyVedu|hey vedu
+Vedu Scribe|vedu scribe
+Rajan
+Siobhan
+Kubernetes
+Supabase|supa base
+PostgreSQL|postgres sql
+Qwen
+Vercel
+Tailwind
+Cloudflare
+PostHog|post hog
+Figma
+Anthropic
+FluidAudio|fluid audio
+Parakeet
+Sparkle
+Xcode|x code

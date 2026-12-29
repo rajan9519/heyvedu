@@ -1,0 +1,4 @@
+.build/
+# Voice recordings and results stay on this Mac.
+recordings/
+synthetic/

@@ -9,11 +9,13 @@ import Foundation
 /// its default tone), so their outputs can be compared. With `--vocab`, the vocab phrases run
 /// against a canned demo dictionary (never the user's), under `--context`'s contexts or a
 /// default set, printing the terms the pre-match sent. Only these canned phrases are
-/// printed — never real dictations.
+/// printed — never real dictations. With `--transcripts <raw.tsv> <terms.txt>`, cleans every
+/// transcript `tools/speech-compare` wrote and saves the results next to them.
 enum CleanupSelfTest {
     static let flag = "--cleanup-selftest"
     static let contextFlag = "--context"
     static let vocabFlag = "--vocab"
+    static let transcriptsFlag = "--transcripts"
 
     static let phrases = [
         "i want to book a meeting for 2pm actually no 3pm",
@@ -106,6 +108,11 @@ enum CleanupSelfTest {
             print("\(cleaner.engine.name) ready after \(started.duration(to: .now))")
         }
         print("Engine: \(cleaner.engine.name) · availability: \(cleaner.availability)")
+        if let index = arguments.firstIndex(of: transcriptsFlag) {
+            guard arguments.indices.contains(index + 2) else { return print("usage: \(transcriptsFlag) <raw.tsv> <terms.txt>") }
+            await runTranscripts(URL(filePath: arguments[index + 1]), terms: URL(filePath: arguments[index + 2]), cleaner: cleaner)
+            return
+        }
         if arguments.contains(vocabFlag) {
             await runVocab(arguments: arguments, cleaner: cleaner)
             return
@@ -126,6 +133,40 @@ enum CleanupSelfTest {
                 await run(phrase, context: context, label: name, cleaner: cleaner)
             }
         }
+    }
+
+    /// Cleanup, then dictionary replacement, as a dictation gets them. Columns: clip, what was
+    /// said, then one transcript per speech model.
+    private static func runTranscripts(_ file: URL, terms: URL, cleaner: TextCleaner) async {
+        guard let table = try? String(contentsOf: file, encoding: .utf8),
+              let termList = try? String(contentsOf: terms, encoding: .utf8) else { return print("can't read the files") }
+        let entries = termList.split(separator: "\n").filter { !$0.hasPrefix("#") }.map { line in
+            let parts = line.components(separatedBy: "|")
+            return PersonalDictionary.Entry(term: parts[0], alternatives: Array(parts.dropFirst()))
+        }
+        let matcher = DictionaryMatcher(entries: entries), vocabulary = VocabularyMatcher(entries: entries)
+        var rows = table.split(separator: "\n").map { $0.components(separatedBy: "\t") }
+        var cleaned: [String: String] = [:]
+        var fallbacks = 0, elapsed = Duration.zero
+        for row in rows.indices.dropFirst() {
+            for column in rows[row].indices.dropFirst(2) {
+                let transcript = rows[row][column]
+                if cleaned[transcript] == nil {
+                    cleaner.prepare()
+                    let started = ContinuousClock.now
+                    let result = await cleaner.clean(transcript, vocabulary: vocabulary)
+                    elapsed += ContinuousClock.now - started
+                    if result.fallbackReason != nil { fallbacks += 1 }
+                    cleaned[transcript] = matcher.apply(to: result.text).replacing(/[\t\n]+/, with: " ")
+                }
+                rows[row][column] = cleaned[transcript] ?? transcript
+            }
+        }
+        let output = file.deletingLastPathComponent().appending(path: "cleaned-\(cleaner.engine.rawValue).tsv")
+        do {
+            try rows.map { $0.joined(separator: "\t") }.joined(separator: "\n").write(to: output, atomically: true, encoding: .utf8)
+            print("\(cleaned.count) transcripts, \(fallbacks) fallbacks, average \(elapsed / max(1, cleaned.count)) → \(output.path)")
+        } catch { print("saving failed: \(error.localizedDescription)") }
     }
 
     private static func runVocab(arguments: [String], cleaner: TextCleaner) async {

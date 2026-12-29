@@ -1,0 +1,26 @@
+t01	term	Can you ask Rajan to review the HeyVedu release notes before lunch?
+t02	term	Siobhan moved the Kubernetes cluster to the new region last night.
+t03	term	We store the user profiles in Supabase and cache them on Cloudflare.
+t04	term	Deploy the landing page to Vercel once Rajan approves the copy.
+t05	term	The Qwen model runs locally, so nothing leaves the laptop.
+t06	term	Open the project in Xcode and update the FluidAudio package.
+t07	term	Vedu Scribe cleaned up the transcript but it missed one comma.
+t08	term	Send Siobhan the Figma file and ask her to check the spacing.
+t09	term	PostHog shows that most people drop off on the pricing page.
+t10	term	The PostgreSQL migration failed because the index already exists.
+t11	term	Sparkle checks for updates every time HeyVedu starts.
+t12	term	I think Anthropic changed the limits, so please read the docs again.
+t13	term	Use Tailwind for the layout and keep the Figma colors.
+t14	term	Parakeet is faster, but the Qwen version handles names better.
+c01	control	Ryan said he would bring the spark plugs to the garage tomorrow.
+c02	control	The queen waved to the crowd from the balcony.
+c03	control	Hey, we do need to leave soon or we will miss the train.
+c04	control	Our database is slow, so do not run the report during the day.
+c05	control	The tail of the kite caught the wind and pulled it over the trees.
+c06	control	There was a cloud and a bright flare over the hills this evening.
+c07	control	I posted the hogwash story to the group and nobody laughed.
+c08	control	She put a sparkly ribbon on the parcel for her cousin.
+c09	control	Please do not send the invoice until I have checked the total.
+c10	control	I can't make it on Thursday, but Friday morning works for me.
+c11	control	The fluid leaked, and the audio cut out halfway through the call.
+c12	control	He sat down with the raging crowd and wondered when it would stop.

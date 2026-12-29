@@ -211,7 +211,7 @@ private struct SpeechModelStatus: View {
     var body: some View {
         switch model.state {
         case .idle:
-            Button("Download (\(ByteCountFormatter.string(fromByteCount: SpeechModel.downloadSize, countStyle: .file)))", action: model.prepare)
+            Button("Download (\(ByteCountFormatter.string(fromByteCount: model.downloadSize, countStyle: .file)))", action: model.prepare)
         case .downloading:
             HStack(spacing: 8) {
                 ProgressView(value: model.downloadProgress ?? 0)

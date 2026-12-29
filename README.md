@@ -16,8 +16,8 @@ connection only for the initial build and model downloads.
   release it. You can pick another shortcut, such as fn or the right ⌘ key.
 - Tap the shortcut once to dictate hands-free, then press it again to
   finish.
-- Transcribes English speech locally with NVIDIA Parakeet TDT 0.6B v3 through
-  FluidAudio and Core ML.
+- Transcribes English speech locally with NVIDIA Parakeet TDT 0.6B v3 (the default) or
+  Cohere Transcribe 2 Nano, through FluidAudio and Core ML.
 - Removes fillers and false starts, applies self-corrections, and fixes
   punctuation and capitalization.
 - Offers local cleanup with Vedu Scribe, HeyVedu's own model, in two sizes:
@@ -135,7 +135,8 @@ the window's Home page to see the guide again.
 
 The first launch downloads and prepares these models:
 
-- Parakeet speech recognition: about 600 MB
+- Parakeet speech recognition: about 600 MB (Cohere Nano, if you choose it later:
+  about 455 MB more)
 - Silero voice activity detection, which finds where you're speaking: about 1 MB,
   fetched after Parakeet
 - Vedu Scribe Swift transcript cleanup: about 560 MB (Vedu Scribe Pro, if you
@@ -217,6 +218,19 @@ recorded with left-hand keys only works with either side's keys.
 macOS acts on the fn (🌐) key itself. If you choose fn, set **System Settings
 → Keyboard → Press 🌐 key to** to **Do Nothing**. The Home and Shortcut
 sections link there until you do.
+
+### Speech models
+
+| Model | Notes |
+| --- | --- |
+| **Parakeet** | Default. NVIDIA Parakeet TDT 0.6B v3, the fastest; about 600 MB. |
+| **Cohere Nano** | [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano). Better with names and technical terms in our first tests, which were small (one speaker, 26 sentences). Usually under a tenth of a second slower; about 455 MB. |
+
+Both run on your Mac and transcribe English. Choose one in **Settings › Models**. HeyVedu
+keeps using the current model until the new one has downloaded and loaded, so you can
+keep dictating, and a failed download changes nothing. If you quit during a download,
+choose the model again; finished files aren't downloaded twice. Both stay on disk, so
+switching back is quick.
 
 ### Cleanup engines
 
@@ -301,7 +315,7 @@ keep going.
 The fully local path is the default:
 
 ```text
-Microphone → in-memory audio → on-device Parakeet → on-device Vedu Scribe → paste
+Microphone → in-memory audio → on-device speech model → on-device Vedu Scribe → paste
 ```
 
 | Data | Vedu Scribe / cleanup off | Apple Intelligence |
@@ -371,13 +385,13 @@ This gives the device time to switch into its microphone profile.
 HeyVedu records 16 kHz mono audio in memory with AVAudioEngine. While you
 speak, Silero voice activity detection scores each quarter second for speech;
 silence before and after you speak is trimmed before recognition. FluidAudio
-runs Parakeet through Core ML for speech recognition. The selected cleanup
+runs the chosen speech model through Core ML for speech recognition. The selected cleanup
 engine normalizes the transcript, personal dictionary replacements are applied,
 then the app temporarily uses the clipboard to paste the result into the
 frontmost application.
 
-Dependencies and model revisions are pinned in the project. Vedu Scribe files
-are also checked against pinned SHA-256 hashes before loading.
+Dependencies and model revisions are pinned in the project. Vedu Scribe and
+Cohere Nano files are also checked against pinned SHA-256 hashes before loading.
 When an app update pins a newer model revision, the app downloads it on next use
 and deletes the old one.
 

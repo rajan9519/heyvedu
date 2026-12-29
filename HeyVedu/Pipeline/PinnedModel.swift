@@ -89,6 +89,8 @@ nonisolated struct PinnedModel: Sendable {
             guard try await Self.sha256(of: temporary) == file.sha256 else {
                 throw DownloadError.integrity(model: displayName, file: file.name)
             }
+            // Core ML models are folders, so a file's name can include some.
+            try fileManager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
             try fileManager.moveItem(at: temporary, to: destination)
             completed += file.size
         }
