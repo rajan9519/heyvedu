@@ -276,12 +276,37 @@ struct ModelRow: View {
         case downloading(Double, size: Int64?)
         case loading
         case ready
+        /// One of several models, working and in use.
+        case inUse
+        /// Downloaded, but another model is in use.
+        case available
+        /// Can't be chosen until another model has finished downloading or loading.
+        case waiting(size: Int64?)
         case failed(String)
+
+        /// A row in the list of speech models, for `choice`.
+        static func speech(_ model: SpeechModel, choice: SpeechModel.Choice) -> Status {
+            if let switching = model.switching, switching.choice == choice {
+                switch switching.state {
+                case .downloading(let fraction): return .downloading(fraction, size: choice.downloadSize)
+                case .failed(let reason): return .failed(reason)
+                case .idle, .loading, .ready: return .loading
+                }
+            }
+            if model.choice == choice {
+                let status = speech(model)
+                if case .ready = status { return .inUse }
+                return status
+            }
+            let size = model.isDownloaded(choice) ? nil : choice.downloadSize
+            guard model.canChoose else { return .waiting(size: size) }
+            return size == nil ? .available : .notDownloaded(size: size)
+        }
 
         static func speech(_ model: SpeechModel) -> Status {
             switch model.state {
-            case .idle: return .notDownloaded(size: SpeechModel.downloadSize)
-            case .downloading: return .downloading(model.downloadProgress ?? 0, size: SpeechModel.downloadSize)
+            case .idle: return .notDownloaded(size: model.downloadSize)
+            case .downloading: return .downloading(model.downloadProgress ?? 0, size: model.downloadSize)
             case .loading: return .loading
             case .ready: return .ready
             case .failed(let reason): return .failed(reason)
@@ -365,6 +390,14 @@ struct ModelRow: View {
             }
         case .off:
             Button("Turn On", action: download)
+        case .inUse:
+            Label("In use", systemImage: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+        case .available:
+            Button("Use", action: download)
+        case .waiting(let size):
+            Button(size == nil ? "Use" : "Download", action: download)
+                .disabled(true)
         case .builtIn:
             Label("Built in", systemImage: "checkmark.circle.fill")
                 .foregroundStyle(.green)

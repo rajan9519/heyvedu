@@ -88,6 +88,9 @@ final class RecordingHUD {
     /// Bumped by every show and hide, so a finished closing animation only orders the
     /// panel out if nothing re-opened it meanwhile.
     private var generation = 0
+    /// Set when the HUD hides, so the next recording starts its hands-free timer at zero
+    /// even if the last one was cancelled while hands-free.
+    private var timerNeedsReset = false
 
     private static let capsuleSize = NSSize(width: 320, height: 72)
     private static let edgeMargin: CGFloat = 8
@@ -103,7 +106,8 @@ final class RecordingHUD {
     func showRecording(notice: String?, listening: Bool, handsFree: Bool = false, tag: String? = nil) {
         model.notice = notice
         model.tag = tag
-        if handsFree, !model.handsFree { model.handsFreeSince = .now }
+        if handsFree, !model.handsFree || timerNeedsReset { model.handsFreeSince = .now }
+        timerNeedsReset = false
         model.handsFree = handsFree
         if !handsFree { model.handsFreeSince = nil }
         model.phase = listening ? .listening : .waitingForAudio
@@ -164,6 +168,7 @@ final class RecordingHUD {
         DebugTrace.write("hud: hide from \(caller)")
         hideTask?.cancel()
         hideTask = nil
+        timerNeedsReset = true
         guard let panel, panel.isVisible else { return }
         generation += 1
         let closing = generation

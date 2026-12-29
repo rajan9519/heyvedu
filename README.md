@@ -16,17 +16,19 @@ connection only for the initial build and model downloads.
   release it. You can pick another shortcut, such as fn or the right ⌘ key.
 - Tap the shortcut once to dictate hands-free, then press it again to
   finish.
-- Transcribes English speech locally with NVIDIA Parakeet TDT 0.6B v3 through
-  FluidAudio and Core ML.
+- Transcribes English speech locally with NVIDIA Parakeet TDT 0.6B v3 (the default) or
+  Cohere Transcribe 2 Nano, through FluidAudio and Core ML.
 - Removes fillers and false starts, applies self-corrections, and fixes
   punctuation and capitalization.
-- Offers local cleanup with Vedu Scribe, HeyVedu's own model (the default), or
-  Apple Intelligence.
+- Offers local cleanup with Vedu Scribe, HeyVedu's own model, in two sizes:
+  Swift (the default, fast) and Pro (most accurate). Apple Intelligence is
+  also available.
 - Writes names and terms from your personal dictionary exactly as you spell
   them, and expands spoken snippets into saved text.
 - Lets you select any connected microphone and follows device changes.
-- Keeps no dictation history and never writes recorded audio to disk. Only the
-  last result stays in memory, for five minutes, so you can paste it again.
+- Keeps no dictation history unless you turn it on, and never writes recorded audio
+  to disk. By default only the last result stays in memory, for five minutes, so you
+  can paste it again.
 
 For example:
 
@@ -134,10 +136,12 @@ the window's Home page to see the guide again.
 
 The first launch downloads and prepares these models:
 
-- Parakeet speech recognition: about 600 MB
+- Parakeet speech recognition: about 600 MB (Cohere Nano, if you choose it later:
+  about 455 MB more)
 - Silero voice activity detection, which finds where you're speaking: about 1 MB,
   fetched after Parakeet
-- Vedu Scribe transcript cleanup: about 560 MB
+- Vedu Scribe Swift transcript cleanup: about 560 MB (Vedu Scribe Pro, if you
+  choose it: about 1.3 GB instead)
 
 These downloads come from Hugging Face. They contain model files only; no audio
 or transcript is uploaded. Later launches use the cached copies.
@@ -216,11 +220,25 @@ macOS acts on the fn (🌐) key itself. If you choose fn, set **System Settings
 → Keyboard → Press 🌐 key to** to **Do Nothing**. The Home and Shortcut
 sections link there until you do.
 
+### Speech models
+
+| Model | Notes |
+| --- | --- |
+| **Parakeet** | Default. NVIDIA Parakeet TDT 0.6B v3, the fastest; about 600 MB. |
+| **Cohere Nano** | [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano). Better with names and technical terms in our first tests, which were small (one speaker, 26 sentences). Usually under a tenth of a second slower; about 455 MB. |
+
+Both run on your Mac and transcribe English. Choose one in **Settings › Models**. HeyVedu
+keeps using the current model until the new one has downloaded and loaded, so you can
+keep dictating, and a failed download changes nothing. If you quit during a download,
+choose the model again; finished files aren't downloaded twice. Both stay on disk, so
+switching back is quick.
+
 ### Cleanup engines
 
 | Engine | Where it runs | Notes |
 | --- | --- | --- |
-| **Vedu Scribe** | On your Mac | Default. HeyVedu's own cleanup model, a Qwen3.5-0.8B fine-tune ([model card](https://huggingface.co/heyvedu/vedu-scribe-0.8b)). English-only; downloads about 560 MB on first use. |
+| **Vedu Scribe Swift** | On your Mac | Default. Fast and good for most dictations. HeyVedu's own cleanup model, a Qwen3.5-0.8B fine-tune ([model card](https://huggingface.co/heyvedu/vedu-scribe-0.8b)). English-only; downloads about 560 MB on first use. |
+| **Vedu Scribe Pro** | On your Mac | Most accurate: better with names, self-corrections and punctuation (about 6–12% fewer word errors than Swift in our tests). The same training on Qwen3.5-2B ([model card](https://huggingface.co/heyvedu/vedu-scribe-2b)), a little slower (up to about twice the latency). English-only; downloads about 1.3 GB and uses about 1.7 GB of memory while in use. |
 | **Apple Intelligence** | On your Mac | Uses Apple's on-device Foundation Model. Falls back to the raw transcript if the model is unavailable. |
 
 Choose the engine in the window's **General** section. The **Models** section shows
@@ -234,10 +252,12 @@ transcript instead and tells you why.
 Open the window's **Dictionary** section to list words HeyVedu should always write
 your way: names, product terms and jargon. For each word you can add other ways
 the transcript writes it under **Also heard as**, one at a time (press Return
-after each), such as “hey vedu” or “Hey, we do” for HeyVedu, or “teh” for the.
+after each), such as “hey vedu” or “hay vedu” for HeyVedu, or “teh” for the.
 Because each one is entered separately, an alternative can contain a comma.
-Punctuation between words doesn't matter when matching, so “hey we do” also
-catches “Hey, we do.”
+Punctuation between words doesn't matter when matching, so “hey vedu” also
+catches “Hey, Vedu.” Every match is replaced, so don't add phrases you say
+normally: “hey we do” for HeyVedu would turn “Hey, we do need to leave” into
+“HeyVedu need to leave”.
 
 After cleanup, every match is replaced with your spelling. If a cleanup engine
 changes a listed word, HeyVedu pastes the raw transcript for that part instead.
@@ -298,7 +318,7 @@ keep going.
 The fully local path is the default:
 
 ```text
-Microphone → in-memory audio → on-device Parakeet → on-device Vedu Scribe → paste
+Microphone → in-memory audio → on-device speech model → on-device Vedu Scribe → paste
 ```
 
 | Data | Vedu Scribe / cleanup off | Apple Intelligence |
@@ -368,13 +388,13 @@ This gives the device time to switch into its microphone profile.
 HeyVedu records 16 kHz mono audio in memory with AVAudioEngine. While you
 speak, Silero voice activity detection scores each quarter second for speech;
 silence before and after you speak is trimmed before recognition. FluidAudio
-runs Parakeet through Core ML for speech recognition. The selected cleanup
+runs the chosen speech model through Core ML for speech recognition. The selected cleanup
 engine normalizes the transcript, personal dictionary replacements are applied,
 then the app temporarily uses the clipboard to paste the result into the
 frontmost application.
 
-Dependencies and model revisions are pinned in the project. Vedu Scribe files
-are also checked against pinned SHA-256 hashes before loading.
+Dependencies and model revisions are pinned in the project. Vedu Scribe and
+Cohere Nano files are also checked against pinned SHA-256 hashes before loading.
 When an app update pins a newer model revision, the app downloads it on next use
 and deletes the old one.
 

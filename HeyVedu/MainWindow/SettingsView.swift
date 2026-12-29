@@ -132,6 +132,9 @@ private struct GeneralSettings: View {
                     }
                 }
                 .disabled(!cleaner.isEnabled)
+                if cleaner.isEnabled {
+                    Text(cleaner.engine.summary).formNote()
+                }
                 if cleaner.isEnabled, case .unavailable(let reason) = cleaner.availability {
                     Label("\(reason). Pasting raw transcripts until it's ready.", systemImage: "info.circle")
                         .foregroundStyle(.secondary)
@@ -200,13 +203,13 @@ private struct GeneralSettings: View {
 }
 
 /// The tone per destination; formal for email and work chat until changed. Only Vedu
-/// Scribe was trained for it.
+/// Scribe (Swift and Pro) was trained for it.
 private struct ToneSettings: View {
     let style: WritingStyle
     let cleaner: TextCleaner
 
     var body: some View {
-        let applies = cleaner.isEnabled && cleaner.engine == .dictationModel
+        let applies = cleaner.isEnabled && cleaner.engine.isVeduScribe
         Section {
             ForEach(Destination.allCases, id: \.self) { destination in
                 Picker(selection: Binding(get: { style.tone(for: destination) }, set: { style.setTone($0, for: destination) })) {
@@ -391,13 +394,20 @@ private struct ModelSettings: View {
                 Text("HeyVedu runs these models on your Mac. Each downloads once and works offline after that.")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                ModelRow(
-                    icon: "waveform",
-                    title: "Speech model",
-                    detail: "Parakeet TDT v3 turns your voice into text. Required for dictation.",
-                    status: .speech(speechModel),
-                    download: speechModel.prepare
-                )
+                Text("Speech").font(.headline)
+                Text("Turns your voice into text. You can keep dictating while another model downloads.")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(SpeechModel.Choice.allCases) { choice in
+                    ModelRow(
+                        icon: "waveform",
+                        title: choice == .defaultChoice ? "\(choice.name) (default)" : choice.name,
+                        detail: choice.summary,
+                        status: .speech(speechModel, choice: choice),
+                        download: { choice == speechModel.choice ? speechModel.prepare() : speechModel.choose(choice) }
+                    )
+                }
+                Text("Cleanup").font(.headline).padding(.top, 8)
                 ModelRow(
                     icon: "text.badge.checkmark",
                     title: "Cleanup model",

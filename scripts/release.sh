@@ -39,10 +39,12 @@ elif ! $unsigned; then
 fi
 
 xcodebuild -version >/dev/null
-# Release builds download the cleanup model at the pinned commit; refuse to ship without one.
-/usr/bin/grep -A6 'BEGIN PINNED MODEL' HeyVedu/Pipeline/DictationModelBackend.swift \
-  | /usr/bin/grep -qE 'revision: "[0-9a-f]{40}"' \
-  || fail "Pin the cleanup model first: scripts/pin-cleanup-model.sh COMMIT"
+# Release builds download each cleanup model at its pinned commit; refuse to ship without them.
+for repo in heyvedu/vedu-scribe-0.8b heyvedu/vedu-scribe-2b; do
+  /usr/bin/grep -A6 "BEGIN PINNED MODEL $repo" HeyVedu/Pipeline/DictationModelBackend.swift \
+    | /usr/bin/grep -qE 'revision: "[0-9a-f]{40}"' \
+    || fail "Pin $repo first: scripts/pin-cleanup-model.sh COMMIT $repo"
+done
 xcrun --find lipo >/dev/null
 xcrun metal --version >/dev/null \
   || fail "Install Xcode's Metal toolchain: xcodebuild -downloadComponent MetalToolchain"

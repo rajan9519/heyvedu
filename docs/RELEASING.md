@@ -187,16 +187,23 @@ Build logs, notarization responses, the app, and Xcode's dSYM files remain under
 `build/release.noindex/run.XXXXXX/`. Keep the dSYMs for crash symbolication. Release builds
 do not bundle the speech or Vedu Scribe models; they download on first launch.
 
-## Update the cleanup model
+## Update the cleanup models
 
-The Vedu Scribe cleanup model is hosted at
-[huggingface.co/heyvedu/vedu-scribe-0.8b](https://huggingface.co/heyvedu/vedu-scribe-0.8b).
-Each app release pins one exact commit of that repository, together with every file's size
+Vedu Scribe comes in two sizes, each in its own repository:
+
+| Engine | Repository |
+| --- | --- |
+| Vedu Scribe Swift (default) | [heyvedu/vedu-scribe-0.8b](https://huggingface.co/heyvedu/vedu-scribe-0.8b) |
+| Vedu Scribe Pro | [heyvedu/vedu-scribe-2b](https://huggingface.co/heyvedu/vedu-scribe-2b) |
+
+Each app release pins one exact commit of each repository, together with every file's size
 and SHA-256 hash. The app downloads that commit on first use, verifies it, and deletes any
 other revision. So an app update that pins a new commit replaces the model automatically,
 while older app versions keep the model they were tested with.
 
-To ship a new fine-tune:
+To ship a new fine-tune (the steps show Swift; for Pro, pass `--pro` to the install script,
+upload to `heyvedu/vedu-scribe-2b`, pass that repository to the pin script, and remove the
+`vedu-scribe-2b-dev` link):
 
 1. Test it locally in a Debug build. Debug builds load a linked local model instead of the
    pinned download:
@@ -216,7 +223,7 @@ To ship a new fine-tune:
    **Files and versions** history) and pin it:
 
    ```bash
-   ./scripts/pin-cleanup-model.sh FULL_COMMIT_HASH
+   ./scripts/pin-cleanup-model.sh FULL_COMMIT_HASH heyvedu/vedu-scribe-0.8b
    ```
 
 4. Remove the local link, so the Debug build tests the real download, and try it:
@@ -228,7 +235,7 @@ To ship a new fine-tune:
 5. Commit the updated `DictationModelBackend.swift`, bump the app version, and release.
 
 Never delete or rewrite published commits on Hugging Face: installed app versions still
-download the commit they pinned. `release.sh` refuses to build until a commit is pinned.
+download the commit they pinned. `release.sh` refuses to build until both models are pinned.
 
 ## Test without Apple credentials
 

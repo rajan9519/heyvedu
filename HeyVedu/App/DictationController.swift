@@ -142,11 +142,11 @@ final class DictationController {
         if speechModel.isDownloadPending {
             switch speechModel.state {
             case .downloading:
-                return ModelDownload(model: .speech, progress: speechModel.downloadProgress ?? 0, size: SpeechModel.downloadSize, failure: nil)
+                return ModelDownload(model: .speech, progress: speechModel.downloadProgress ?? 0, size: speechModel.downloadSize, failure: nil)
             case .idle, .loading:
-                return ModelDownload(model: .speech, progress: nil, size: SpeechModel.downloadSize, failure: nil)
+                return ModelDownload(model: .speech, progress: nil, size: speechModel.downloadSize, failure: nil)
             case .failed(let reason):
-                return ModelDownload(model: .speech, progress: nil, size: SpeechModel.downloadSize, failure: reason)
+                return ModelDownload(model: .speech, progress: nil, size: speechModel.downloadSize, failure: reason)
             case .ready:
                 break
             }
@@ -180,7 +180,9 @@ final class DictationController {
             switch speechModel.state {
             case .idle: return "Speech model not downloaded"
             case .loading: return "Loading speech model…"
-            case .downloading: return "Downloading speech model (~600 MB)…"
+            case .downloading: 
+                let size = speechModel.downloadSize.formatted(.byteCount(style: .file))
+                return "Downloading speech model (~\(size))…"
             case .failed: return "Speech model failed to load"
             case .ready: break
             }
@@ -223,6 +225,7 @@ final class DictationController {
             // A small extra download, made once the user has agreed to the speech model's.
             self?.voiceActivity.prepare()
         }
+        speechModel.onSwitched = { [weak self] in self?.speechModelSwitched() }
         if downloadModels || speechModel.isDownloaded { speechModel.prepare() }
         cleaner.onDownloadedModelReady = { [weak self] in self?.cleanupModelReady() }
         if downloadModels || !cleaner.needsDownload { cleaner.warmUp() }
@@ -291,6 +294,12 @@ final class DictationController {
         downloadCard.hide()
         guard status == .idle, permissions.allGranted, hotkeyAvailable else { return }
         hud.flashSuccess("HeyVedu is ready — hold \(hotkey.spokenName) to dictate", for: .seconds(3))
+    }
+
+    /// A newly chosen speech model took over; say so unless a dictation is in progress.
+    private func speechModelSwitched() {
+        guard status == .idle else { return }
+        hud.flashSuccess("Now using \(speechModel.choice.name)", for: .seconds(3))
     }
 
     /// A cleanup model downloaded this session is now in use. Tell the user, without
