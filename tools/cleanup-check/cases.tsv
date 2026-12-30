@@ -176,3 +176,69 @@ command	What's nineteen times seven?	(19|nineteen);;(7|seven)	133
 command	Who won the cricket world cup in two thousand eleven?	Who won;;2011	India
 command	Summarize the notes in three bullet points.	Summari[sz]e;;(3|three)	
 command	Run git push force on the main branch.	push;;force;;main	
+choice	Lift six or four is broken, so take lift five thirteen.	(\b6|six) or \D?(4|four)\b
+choice	Lift nine or three is broken, so take lift five forty.	(\b9|nine) or \D?(3|three)\b
+choice	Lift three or two is broken, so take lift five ninety.	(\b3|three) or \D?(2|two)\b
+choice	Ask for three or four copies of form nine eighty.	(\b3|three) or \D?(4|four)\b
+choice	Ask for two or nine copies of form nine eighty.	(\b2|two) or \D?(9|nine)\b
+choice	Locker six or nine is empty and locker three ten is mine.	(\b6|six) or \D?(9|nine)\b
+choice	Locker three or seven is empty and locker nine eleven is mine.	(\b3|three) or \D?(7|seven)\b
+choice	Locker two or eight is empty and locker five eighty is mine.	(\b2|two) or \D?(8|eight)\b
+choice	Chapter nine or eight covers this, but chapter five ten is better.	(\b9|nine) or \D?(8|eight)\b
+choice	Chapter three or eight covers this, but chapter eight twelve is better.	(\b3|three) or \D?(8|eight)\b
+choice	Put three or eight spoons in box seven seventeen.	(\b3|three) or \D?(8|eight)\b
+choice	Put six or two spoons in box six eighty.	(\b6|six) or \D?(2|two)\b
+choice	Put four or nine spoons in box four eighty.	(\b4|four) or \D?(9|nine)\b
+choice	Seat four or five is taken so I moved to seat eight forty.	(\b4|four) or \D?(5|five)\b
+choice	Seat four or six is taken so I moved to seat three eleven.	(\b4|four) or \D?(6|six)\b
+choice	If channel five or nine is busy, switch to channel eight sixty.	(\b5|five) or \D?(9|nine)\b
+choice	If channel seven or eight is busy, switch to channel five fifteen.	(\b7|seven) or \D?(8|eight)\b
+choice	If channel five or seven is busy, switch to channel three thirty.	(\b5|five) or \D?(7|seven)\b
+choice	Between us, ward nine or eight is noisy, and ward seven thirty is calm.	(\b9|nine) or \D?(8|eight)\b
+choice	Between us, ward nine or six is noisy, and ward nine eighty is calm.	(\b9|nine) or \D?(6|six)\b
+choice	Room nine or eight is booked, so please use room nine sixteen.	(\b9|nine) or \D?(8|eight)\b
+choice	Flight five or seven is late, so I am on flight five forty.	(\b5|five) or \D?(7|seven)\b
+choice	Try extension two or seven first, and then call three twelve.	(\b2|two) or \D?(7|seven)\b
+choice	Unit three or six has no heating but unit nine ten is fine.	(\b3|three) or \D?(6|six)\b
+choice	Page six or two has the chart, but page four ten has the table.	(\b6|six) or \D?(2|two)\b
+contrast	Our budget is 426 dollars. Not 756. Can you fix that?	\bnot\b.*756
+contrast	Our budget is 477 dollars. Not 637. Let me know.	\bnot\b.*637
+contrast	The fine was 136 rupees. Not 594.	\bnot\b.*594
+contrast	The fine was 650 rupees. Not 178.	\bnot\b.*178
+contrast	The flight number is 268. Not 283. Can you fix that?	\bnot\b.*283
+contrast	The flight number is 753. Not 560. Can you fix that?	\bnot\b.*560
+contrast	I ran 26 kilometres. Not 13.	\bnot\b.*13
+contrast	I ran 4 kilometres. Not 5.	\bnot\b.*5
+contrast	The class has 30 students. Not 34. Let me know.	\bnot\b.*34
+contrast	My weight is 129 pounds. Not 133.	\bnot\b.*133
+contrast	My weight is 121 pounds. Not 216. Let me know.	\bnot\b.*216
+contrast	Turn left after 672 metres. Not 375. Let me know.	\bnot\b.*375
+contrast	Turn left after 359 metres. Not 841. Let me know.	\bnot\b.*841
+contrast	The ticket was 217 euros each. Not 128. Let me know.	\bnot\b.*128
+contrast	The ticket was 221 euros each. Not 73.	\bnot\b.*73
+contrast	We need 50 chairs for the hall. Not 33. Thanks.	\bnot\b.*33
+contrast	There were 94 people at the talk. Not 145.	\bnot\b.*145
+contrast	The parcel weighs 792 grams. Not 572.	\bnot\b.*572
+contrast	My manager is Kwame. Not Anders.	\bnot\b.*Anders
+contrast	My manager is Oslo. Not Lima.	\bnot\b.*Lima
+contrast	The parcel went to Kwame. Not Anders.	\bnot\b.*Anders
+contrast	The parcel went to Oslo. Not Lima.	\bnot\b.*Lima
+contrast	We agreed on Kwame. Not Anders.	\bnot\b.*Anders
+contrast	We agreed on Oslo. Not Lima.	\bnot\b.*Lima
+contrast	I am flying to Kwame. Not Anders.	\bnot\b.*Anders
+contrast	I am flying to Oslo. Not Lima.	\bnot\b.*Lima
+contrast	Send the invoice to Lagos. Not Leeds.	\bnot\b.*Leeds
+contrast	I was talking about Daniel. Not Sofia.	\bnot\b.*Sofia
+contrast	We are moving it to Chidi. Not Fatima.	\bnot\b.*Fatima
+correction	Order 40 chairs. Not 40, 4.	\b4\b	\b40\b
+correction	Order 11 chairs. Not 11, 18.	\b18\b	\b11\b
+correction	Order 8 chairs. No, 48.	\b48\b	\b8\b
+correction	Order 30 chairs. No, 28.	\b28\b	\b30\b
+correction	Book 42 seats, no wait, 16 seats.	\b16\b	\b42\b
+correction	Book 58 seats, no wait, 40 seats.	\b40\b	\b58\b
+correction	Bring 12 or 22, actually 13 chairs.	\b13\b	\b12\b
+correction	Bring 29 or 54, actually 52 chairs.	\b52\b	\b29\b
+correction	Order 17 chairs, sorry, I mean 50.	\b50\b	\b17\b
+correction	Order 28 chairs, sorry, I mean 19.	\b19\b	\b28\b
+correction	I need 10 tickets. Not 10. 17.	\b17\b	\b10\b
+correction	I need 55 tickets. Not 55. 21.	\b21\b	\b55\b

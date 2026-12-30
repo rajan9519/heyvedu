@@ -3,7 +3,8 @@
 # Library logs (stderr) are dropped, because they land in the middle of results. The app prints bare file names, so the condition is put back in front.
 set -euo pipefail
 cd "$(dirname "$0")"
-app="$PWD/../../build/dd-fast/Build/Products/Debug/HeyVedu Dev.app/Contents/MacOS/HeyVedu Dev"
+# HEYVEDU_BUILD picks another build folder, to compare two versions.
+app="$PWD/../../build/${HEYVEDU_BUILD:-dd-fast}/Build/Products/Debug/HeyVedu Dev.app/Contents/MacOS/HeyVedu Dev"
 speech=$1 engine=$2; shift 2
 links=$(mktemp -d); trap 'rm -rf "$links"' EXIT
 for condition in "$@"; do
