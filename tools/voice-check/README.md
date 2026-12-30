@@ -10,7 +10,10 @@ accurate HeyVedu is for real people.
 
 - `speakers.tsv`: voice IDs. `sentences.tsv`: every speaker reads the `all` lines plus their own.
 - `expressive.tsv`: whispering, shouting, crying and so on, made with Eleven v4 audio tags.
-- Audio and results stay in `audio/`, which git ignores.
+- Audio and results stay in `audio/`, which git ignores. `./backup.sh` copies the recordings and
+  results to `~/dev/heyvedu-voice-recordings`; run it after adding any. If `audio/` is ever lost,
+  `./backup.sh restore` then `uv run build.py` gives back exactly the same clips, at no cost.
+- `audio/mac-voices/`: clips from earlier tests, made with macOS voices.
 
 ```bash
 python3 prompts.py                 # one script per speaker; generate each with eleven_flash_v2_5
