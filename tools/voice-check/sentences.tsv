@@ -1,0 +1,84 @@
+# speaker	spoken text	must appear after cleanup (;; between patterns)	must not appear
+all	The total came to four thousand seven hundred and eighty five dollars, and it's due on the twenty first of March.	4,?785|four thousand;;21|twenty[- ]first	
+all	Let's meet on Wednesday, no wait, Friday at half past ten.	Friday;;10[:.]30|half[- ]past (ten|10)	Wednesday
+all	Um, I don't think we should cancel the order, uh, until the supplier replies.	(don't|do not) think;;cancel;;until	\b[Uu][mh]\b
+rahul	Can you share the deployment checklist with the backend team before six?	deployment checklist;;before (six|6)	
+rahul	We sold one lakh twenty thousand units in the first quarter.	(lakh|120,?000|1,20,000)	
+rahul	The server is not down, only the dashboard is slow.	not down;;dashboard	
+rahul	My flight lands at five forty in the morning, so book the cab for six fifteen.	5[:.]40|five forty;;6[:.]15|six fifteen	
+monika	Please call the customer back and tell her the refund was approved this morning.	refund;;approved	
+monika	The new plan costs four hundred and ninety nine rupees a month, not five ninety nine.	499|four hundred;;not;;599|five ninety	
+monika	Send the brochure to Karthik, sorry, I mean to Lakshmi, by this evening.	Lakshmi|Laxmi	Karthik|Kartik
+monika	She never said the discount was permanent, she said it was for new users.	never;;new users	
+ahmad	Remind me to pick up the medicine after the evening prayer.	medicine;;evening prayer	
+ahmad	The parts will reach Lahore in two weeks and three days.	Lahore;;(2|two) weeks;;(3|three) days	
+ahmad	If the bank doesn't respond by Monday, we will visit the branch in person.	doesn't|does not;;Monday	
+ahmad	Our budget is two point seven five million, and we've spent about a third of it.	2\.75|two point seven;;third	
+joseph	Good afternoon, I'm writing to confirm the interview on Thursday at two p m.	Thursday;;2|two	
+joseph	The generator used sixty litres of fuel over the weekend.	60|sixty;;lit(re|er)s	
+joseph	I told Chidi the keys are with security, not at the reception.	keys;;security;;not	
+joseph	We need nine chairs, actually make it twelve chairs, and one long table.	12|twelve;;table	(nine|\b9) chairs
+mama	Tell your brother I will not travel until the rain stops.	(will not|won't);;until;;rain	
+mama	Buy tomatoes, onions, a bag of rice, and two bottles of palm oil.	tomatoes;;onions;;rice;;palm oil	
+mama	The doctor said I should take one tablet in the morning and half a tablet at night.	(one|1) tablet;;half	
+mama	My birthday is on the fifteenth of August, and I'll be seventy eight.	15|fifteenth;;78|seventy[- ]eight	
+james	Could you put the kettle on and grab the post on your way in?	kettle;;post	
+james	The survey found damp in the back bedroom, but the roof is sound.	damp;;roof;;sound	
+james	I'd rather take the early train than drive through Glasgow at rush hour.	rather;;train;;Glasgow	
+james	Turnover was three point two million pounds, up from two point nine million.	3\.2|three point two;;2\.9|two point nine	
+charlie	Wee reminder that the site meeting is moved to a quarter to nine.	site meeting;;8[:.]45|quarter to (nine|9)	
+charlie	There's no point painting the wall before the plaster dries.	(no point|not);;before;;dr(ies|y)	
+charlie	Ask Siobhan whether she wants the invoice in pounds or euros.	whether|if;;pounds;;euros	
+charlie	The van needs two new tyres and the brakes want looking at.	(two|2) new t[iy]res;;brakes	
+victor	I'm afraid I can't make it on Tuesday, but I'm free any time after that.	can't|cannot;;Tuesday;;after	
+victor	Please find attached the minutes from this morning's board meeting.	attached;;minutes;;board	
+victor	The lease runs for eighteen months, with a break clause after nine.	18|eighteen;;break clause;;nine|9	
+victor	He's hardly ever late, so I assume the trains are to blame.	hardly ever;;trains	
+aussie	I'll knock off early this arvo and pick the kids up from footy.	arvo|afternoon;;kids	
+aussie	We drove eleven hundred kilometres in two days and only got one flat tyre.	1,?100|eleven hundred;;(two|2) days	
+aussie	The boss reckons the quote is too high, and I reckon she's right.	too high;;right	
+aussie	Set the alarm for ten past five, no, make that ten to five.	4[:.]50|ten to (five|5)|10 to (five|5)	ten past|5[:.]10
+hafsah	Can we push the design review to next Thursday? I'm still waiting on the final icons.	next Thursday;;icons	
+hafsah	The function returns null when the list is empty, which breaks the settings page.	null;;empty;;settings	
+hafsah	We raised six million dollars, and four hundred thousand of that is already committed.	6 million|six million;;400,?000|four hundred thousand|400K	
+hafsah	Don't merge it yet, the tests are passing but nobody has reviewed the security part.	(don't|do not) merge;;nobody|no one;;security	
+myke	Man, I ain't seen a line that long since the stadium opened.	(ain't|haven't|have not);;stadium	
+myke	Tell Darnell the truck is loaded and we're rolling out at four thirty.	Darnell;;4[:.]30|four thirty	
+myke	I paid eighty dollars for the tickets, and they were worth every penny.	80|eighty;;worth	
+myke	Don't forget to move the ribs to the smoker before noon.	(don't|do not) forget;;ribs;;before noon	
+caroline	Y'all are welcome to come by Saturday, but please don't bring the dog.	Saturday;;(don't|do not) bring	
+caroline	I need three yards of blue fabric, wait, no, green fabric, for the curtains.	(three|3) yards;;green	blue
+caroline	The vet says he's lost six and a half pounds since January.	6\.5|(six|6) and a half|6½|6 ?1/2;;January	
+caroline	It's not that I'm mad, I'm just tired of repeating myself.	not;;tired;;repeating	
+declan	The load shedding starts at eight tonight, so charge your laptop now.	load[- ]?shedding;;8|eight;;laptop	
+declan	We're meeting Thandi and Pieter at the harbour just after sunset.	Pieter|Peter;;harbou?r;;after sunset	
+declan	The invoice is for twelve thousand five hundred rand, excluding tax.	12,?500|twelve thousand;;rand;;excluding	
+declan	I thought the road was closed, but it's only one lane.	thought;;closed;;(one|1|single) lane	
+mansour	The shipment left Jeddah on Sunday and should arrive within ten days.	J[ei]dd?ah?;;Sunday;;(ten|10) days	
+mansour	Please prepare two versions of the contract, one in Arabic and one in English.	(two|2) versions;;Arabic;;English	
+mansour	The price is one billion two hundred million riyals for the whole project.	1\.2 billion|1,200,000,000|one billion two;;r[iey]+[ya]*ls?|SAR	
+mansour	We can't open the branch without a license, so let's apply today.	can't|cannot;;licen[sc]e;;today	
+felix	I finished the first draft last night, but the conclusion still feels weak.	first draft;;conclusion;;weak	
+felix	The battery lasts about nine hours, or seven if the screen is bright.	nine|9;;seven|7;;screen	
+felix	Let's order fried chicken for the team, and something without meat for Jisoo.	fried chicken;;without meat|meatless	
+felix	Room three oh five is booked, so please use room four twelve.	305|three oh five;;412|four twelve	
+ann	Can or cannot, just tell me by today so I can inform the client.	cannot|can't;;today;;client	
+ann	The deposit is thirty percent, and the balance is due after installation.	30|thirty;;balance;;after installation	
+ann	My daughter's school called, so I will be back in forty minutes.	school;;40|forty	
+ann	Please check whether the durian cake contains nuts.	whether|if;;cake;;nuts	
+julien	I would like to reserve a table for six people, next Saturday at eight thirty.	(six|6) people;;Saturday;;8[:.]30|eight thirty	
+julien	The translation is good, but the third paragraph sounds a little too formal.	third|3rd;;too formal	
+julien	We leave Lyon on the ninth, no, on the tenth, and come back on the eighteenth.	10|tenth;;18|eighteenth	ninth|9th
+julien	I have never worked with this supplier, so I cannot recommend them.	never;;cannot|can't	
+anamaria	My grandmother makes the best arepas, and she never writes down the recipe.	grandmother;;never;;recipe	
+anamaria	Could you explain why the payment was rejected twice this week?	why;;rejected;;twice	
+anamaria	The workshop has twenty five seats, and seventeen are already taken.	25|twenty[- ]five;;17|seventeen	
+anamaria	I'm not coming on Monday, I'm coming on Tuesday with Camila.	not coming;;Monday;;Tuesday;;Camill?a	
+chris	The machine stopped because the sensor was dirty, not because it was broken.	sensor;;dirty;;not because	
+chris	Please order four boxes of screws, size six by forty.	(four|4) boxes;;screws;;40|forty	
+chris	The train to Hamburg departs from platform eleven at seven twenty two.	Hamburg;;11|eleven;;7[:.]22|seven twenty	
+chris	Unless the customer signs today, we have to move the delivery to February.	unless;;today;;February	
+ian	Just now I sent you the slides, can you help me check slide seven?	slides;;7|seven	
+ian	The rent is two thousand eight hundred a month, utilities not included.	2,?800|two thousand eight;;not included	
+ian	Our app crashed for about three percent of users after the last update.	3|three;;crashed;;update	
+ian	Take the green line to Bugis, then walk, it's less than ten minutes.	green line;;walk;;(ten|10) minutes	
