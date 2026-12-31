@@ -4,11 +4,11 @@ Generated separately from the user-supplied black and mint ribbon reference usin
 
 ## Individual deliverables
 
-- `../../assets/brand/heyvedu-wordmark.png`: tightly framed transparent ribbon V and HeyVedu text, used in the website header and footer.
-- `../../assets/brand/heyvedu-mark.png`: standalone transparent ribbon V.
-- `../../assets/brand/heyvedu-app-icon.png`: black rounded tile and mint ribbon, on a transparent 1024px canvas with macOS padding.
-- `../../assets/brand/heyvedu-app-icon.icns`: compiled macOS icon.
-- `../../assets/brand/favicon.ico`, `favicon-{16,32,192,512}.png`, and `apple-touch-icon.png`: browser and touch sizes.
+- `../../site/public/assets/brand/heyvedu-wordmark.png`: tightly framed transparent ribbon V and HeyVedu text, used in the website header and footer.
+- `../../site/public/assets/brand/heyvedu-mark.png`: standalone transparent ribbon V.
+- `../../site/public/assets/brand/heyvedu-app-icon.png`: black rounded tile and mint ribbon, on a transparent 1024px canvas with macOS padding.
+- `../../site/public/assets/brand/heyvedu-app-icon.icns`: compiled macOS icon.
+- `../../site/public/assets/brand/favicon.ico`, `favicon-{16,32,192,512}.png`, and `apple-touch-icon.png`: browser and touch sizes.
 - `../../HeyVedu/Assets.xcassets/AppIcon.appiconset`: all ten macOS icon sizes, selected in Debug and Release builds.
 - `../../HeyVedu/Assets.xcassets/BrandMark.imageset`: menu-bar mark. SwiftUI renders its silhouette as a template in the ready, idle state; status indicators continue to represent recording, processing, loading, and errors.
 

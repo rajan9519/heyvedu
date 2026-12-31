@@ -1,0 +1,55 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { breadcrumbs } from '../data/breadcrumbs';
+---
+<Layout
+  title="Privacy: What HeyVedu Does With Your Voice"
+  description="HeyVedu turns speech into text on your Mac. See what stays in memory, what is saved if you turn it on, and the only times the app goes online."
+  graph={[breadcrumbs('Privacy', '/privacy/')]}
+>
+  <article class="doc-page">
+    <ol class="crumbs" aria-label="Breadcrumb"><li><a href="/">Home</a></li><li aria-current="page">Privacy</li></ol>
+    <h1>Your voice stays on <span class="it">your Mac.</span></h1>
+    <p class="lede">HeyVedu recognizes your speech and cleans up the text on your Mac. It doesn’t upload your audio or your words, there is no account, and the app has no analytics.</p>
+
+    <h2 id="dictation">What happens when you dictate</h2>
+    <ol>
+      <li>Your voice is recorded in memory while you hold the shortcut or use hands-free mode.</li>
+      <li>A speech model on your Mac turns it into text.</li>
+      <li>A second model on your Mac tidies the text.</li>
+      <li>HeyVedu puts the text on your clipboard for a moment, pastes it, and restores what was there.</li>
+    </ol>
+
+    <h2 id="data">What is kept, and where</h2>
+    <div class="table"><table>
+      <thead><tr><th>Data</th><th>What happens to it</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Audio</strong></td><td>Memory only. It is never written to disk.</td></tr>
+        <tr><td><strong>Last dictation</strong></td><td>Kept in memory for five minutes, so you can paste it again.</td></tr>
+        <tr><td><strong>History</strong></td><td>Off by default. If you turn it on, your latest 1,000 dictations are saved on your Mac. Turning it off deletes them.</td></tr>
+        <tr><td><strong>Dictionary and snippets</strong></td><td>What you type into them is saved on your Mac.</td></tr>
+        <tr><td><strong>The app you’re using</strong></td><td>Checked on your Mac, with the site’s domain in a browser, to choose a format and tone. It isn’t sent anywhere.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="online">When the app goes online</h2>
+    <ul>
+      <li><strong>To download models</strong>, from Hugging Face, the first time you use each one or when an update changes it.</li>
+      <li><strong>To check for updates</strong>, once a day, from app.heyvedu.com.</li>
+    </ul>
+    <p>As with any download, those servers can see your IP address. Neither request contains your audio or text.</p>
+
+    <h2 id="limits">What HeyVedu can’t control</h2>
+    <ul>
+      <li>The app you dictate into gets the text, and may send it online.</li>
+      <li>Clipboard managers are asked to ignore the pasted text, but some may save it anyway.</li>
+    </ul>
+
+    <h2 id="website">This website</h2>
+    <p>The website, unlike the app, uses PostHog to count page visits and clicks on the download and GitHub links. It doesn’t record your screen or what you type.</p>
+
+    <h2 id="check">Check it yourself</h2>
+    <p>HeyVedu is open source, so you can <a href="https://github.com/rajan9519/heyvedu">read the code</a>. You can also turn off Wi-Fi after <a href="/docs/install/">setting it up</a> and keep dictating. Questions? Email <a href="mailto:rajan@heyvedu.com">rajan@heyvedu.com</a>.</p>
+    <p class="updated">Last updated 31 December 2026</p>
+  </article>
+</Layout>

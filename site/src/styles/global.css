@@ -14,9 +14,9 @@
   --green-glow: color-mix(in srgb, var(--green) 18%, transparent);
   --red: #ff7a7a;
   --amber: #f3c46b;
-  --sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  --sans: "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
   --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --mono: "Geist Mono", "SFMono-Regular", ui-monospace, monospace;
+  --mono: "Geist Mono Variable", "Geist Mono", "SFMono-Regular", ui-monospace, monospace;
   --r: 20px;
   --display: var(--sans);
   --display-weight: 500;
@@ -470,3 +470,24 @@ footer nav { display: flex; flex-wrap: wrap; gap: 10px 22px; }
   .nav-links.open { display: flex; }
   .nav-links a { padding: 12px; }
 }
+
+/* Text pages: install guide, privacy */
+.more { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.doc-page { width: min(760px, 100% - 32px); margin: 0 auto; padding: 56px 0 96px; }
+.doc-page .crumbs { display: flex; gap: 8px; padding: 0; margin: 0 0 28px; list-style: none; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.doc-page .crumbs li + li::before { content: "/"; margin-right: 8px; color: var(--faint); }
+.doc-page h1 { font-size: clamp(38px, 6vw, 60px); line-height: 1.04; }
+.doc-page h2 { font-size: 28px; line-height: 1.2; margin: 56px 0 14px; scroll-margin-top: 88px; }
+.doc-page h3 { font-size: 18px; font-weight: 600; margin: 28px 0 8px; }
+.doc-page .lede { margin: 20px 0 0; max-width: none; }
+.doc-page p, .doc-page li, .doc-page td, .doc-page th { color: var(--muted); font-size: 16px; line-height: 1.65; }
+.doc-page li { margin: 8px 0; }
+.doc-page strong, .doc-page th { color: var(--text); font-weight: 550; }
+.doc-page :is(p, li, td) a:not(.btn) { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.doc-page .cta { justify-content: flex-start; }
+.doc-page .table { overflow-x: auto; }
+.doc-page table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+.doc-page :is(td, th) { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); min-width: 130px; }
+.doc-page code { font-family: var(--mono); font-size: .88em; color: var(--text); }
+.doc-page .term { margin: 16px 0; }
+.doc-page .updated { font-family: var(--mono); font-size: 12px; color: var(--muted); }

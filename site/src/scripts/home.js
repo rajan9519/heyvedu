@@ -1,21 +1,5 @@
-// Mobile menu
-const menuButton = document.querySelector('.menu-toggle');
-const navLinks = document.querySelector('.nav-links');
-menuButton?.addEventListener('click', () => {
-  const open = menuButton.getAttribute('aria-expanded') !== 'true';
-  menuButton.setAttribute('aria-expanded', String(open));
-  menuButton.querySelector('.sr-only').textContent = open ? 'Close menu' : 'Open menu';
-  navLinks.classList.toggle('open', open);
-});
-navLinks?.addEventListener('click', (event) => {
-  if (!event.target.closest('a')) return;
-  navLinks.classList.remove('open');
-  menuButton.setAttribute('aria-expanded', 'false');
-  menuButton.querySelector('.sr-only').textContent = 'Open menu';
-});
-
 // ---------- App mockups ----------
-const ic = (n, c = '') => `<svg class="i ${c}" aria-hidden="true"><use href="assets/app-icons.svg#${n}"/></svg>`;
+const ic = (n, c = '') => `<svg class="i ${c}" aria-hidden="true"><use href="/assets/app-icons.svg#${n}"/></svg>`;
 const lights = '<span class="lights"><i></i><i></i><i></i></span>';
 const apps = {
   slack: () => `
@@ -77,7 +61,7 @@ const apps = {
         <div class="grp">Recents</div>
         <div class="rc on">Session refresh retries</div><div class="rc">Q4 deck outline</div><div class="rc">Postgres index tuning</div>
         <div class="me"><i>R</i><div><b>Rajan</b><span>Max plan</span></div></div></aside>
-      <main><div class="feed" id="feed"><h2><img src="assets/apps/claude-ai-icon.svg" alt="">Good morning, Rajan</h2></div>
+      <main><div class="feed" id="feed"><h2><img src="/assets/apps/claude-ai-icon.svg" alt="">Good morning, Rajan</h2></div>
         <div class="composer" id="box"><div class="txt"><span class="ins"></span><span class="caret"></span><span class="ph">How can I help you today?</span></div>
           <div class="row"><span class="cb">${ic('plus')}</span><span class="cb">${ic('adjustments-horizontal')}</span><span class="sp"></span><span class="model">Opus 5.5${ic('chevron-down')}</span><span class="go">${ic('arrow-up')}</span></div></div>
         <div class="chips"><span>${ic('code')}Code</span><span>${ic('pencil')}Write</span><span>${ic('school')}Learn</span></div></main>
@@ -125,7 +109,7 @@ setInterval(() => bars.forEach((b, i) => b.style.height = (speaking ? 4 + Math.a
 scenes.forEach((s, i) => {
   const b = document.createElement('button');
   b.className = 'tab'; b.role = 'tab';
-  b.innerHTML = `<span class="ic${s.tile ? ' tile' : ''}"${s.tile ? ` style="background:${s.tile}"` : ''}><img src="assets/apps/${s.logo}" alt=""></span><span>${s.name}<small>${s.sub}</small></span><span class="bar"><i></i></span>`;
+  b.innerHTML = `<span class="ic${s.tile ? ' tile' : ''}"${s.tile ? ` style="background:${s.tile}"` : ''}><img src="/assets/apps/${s.logo}" alt=""></span><span>${s.name}<small>${s.sub}</small></span><span class="bar"><i></i></span>`;
   b.onclick = () => { paused = false; $('#pause').textContent = '❚❚ Pause'; $('#pause').setAttribute('aria-pressed', 'false'); play(i); };
   tabsEl.appendChild(b);
 });
@@ -170,7 +154,7 @@ async function play(i) {
     await sleep(400); if (!alive()) return;
     const feed = win.querySelector('#feed');
     if (s.send === 'slack') feed.insertAdjacentHTML('beforeend', `<div class="msg" style="animation:pop .35s"><div class="av" style="background:#5267ff">R</div><div><b>Rajan Singh</b><time>10:45 AM</time><p>${s.out}</p></div></div>`);
-    else if (s.send === 'claude') { win.querySelector('.app').classList.add('chat'); feed.innerHTML = `<div class="umsg">${s.out}</div><img class="spark" src="assets/apps/claude-ai-icon.svg" alt="">`; }
+    else if (s.send === 'claude') { win.querySelector('.app').classList.add('chat'); feed.innerHTML = `<div class="umsg">${s.out}</div><img class="spark" src="/assets/apps/claude-ai-icon.svg" alt="">`; }
     else { feed.insertAdjacentHTML('beforeend', `<div class="bub me">${s.out}</div><div class="dlv">Delivered</div>`); }
     ins.innerHTML = '';
   }
@@ -211,24 +195,7 @@ document.querySelectorAll('[data-loop]').forEach((m, i) => {
 
 // ---------- Marquee ----------
 const list = [['Slack', 'slack.svg'], ['Notes', 'notes.png'], ['Mail', 'mail.png'], ['Messages', 'messages.png'], ['Cursor', 'cursor_dark.svg'], ['VS Code', 'vscode.svg'], ['Xcode', 'xcode.png'], ['Notion', 'notion.svg'], ['Linear', 'linear.svg'], ['Google Docs', 'google-docs.svg'], ['ChatGPT', 'openai.svg'], ['Claude', 'claude-ai-icon.svg'], ['Obsidian', 'obsidian.svg'], ['Terminal', 'terminal.png'], ['Figma', 'figma.svg'], ['Gmail', 'gmail.svg'], ['WhatsApp', 'whatsapp.svg'], ['Discord', 'discord.svg']];
-$('#apps').innerHTML = [...list, ...list].map(([a, f]) => `<span${f.endsWith('.png') ? ' class="mac"' : ''}><img src="assets/apps/${f}" alt="" loading="lazy">${a}</span>`).join('');
+$('#apps').innerHTML = [...list, ...list].map(([a, f]) => `<span${f.endsWith('.png') ? ' class="mac"' : ''}><img src="/assets/apps/${f}" alt="" loading="lazy">${a}</span>`).join('');
 
-// ---------- Reveal + race ----------
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
-document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+// ---------- Race ----------
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $('#race').classList.add('go'); o.disconnect(); } }, { threshold: .5 }).observe($('#race'));
-
-$('#copy').onclick = () => { navigator.clipboard?.writeText('brew install --cask rajan9519/tap/heyvedu'); $('#copy').textContent = 'Copied'; setTimeout(() => $('#copy').textContent = 'Copy', 1500); };
-
-// ---------- Analytics: download and GitHub clicks ----------
-const track = (event, props) => window.posthog?.capture?.(event, props, { transport: 'sendBeacon' });
-const linkLocation = (el) => el.closest('header') ? 'header' : el.closest('footer') ? 'footer' : el.closest('.hero') ? 'hero' : el.closest('.final') ? 'final_cta' : el.closest('section[id]')?.id || 'page';
-document.addEventListener('click', (event) => {
-  const link = event.target.closest('a[href]');
-  if (!link) return;
-  const { hostname, pathname, hash } = new URL(link.href, location.href);
-  const props = { location: linkLocation(link), label: link.textContent.trim().slice(0, 60), href: link.href };
-  if (hostname === 'app.heyvedu.com' && pathname.startsWith('/download')) track('download_clicked', { ...props, method: 'dmg' });
-  else if (hostname === 'github.com' && pathname.startsWith('/rajan9519/heyvedu')) track('github_clicked', { ...props, target: hash.slice(1) || pathname.split('/').slice(3).pop() || 'repo' });
-});
-$('#copy')?.addEventListener('click', () => track('download_clicked', { location: 'install', label: 'Copy Homebrew command', method: 'homebrew' }));
