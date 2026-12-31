@@ -1,64 +1,27 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="HeyVedu is free, open-source, on-device push-to-talk dictation for Apple-silicon Macs. Talk naturally; it removes filler, applies your corrections and types clean text into any app.">
-  <meta name="theme-color" content="#0a0b0a">
-  <meta name="color-scheme" content="dark">
-  <meta property="og:title" content="HeyVedu: Private dictation for Mac">
-  <meta property="og:description" content="Say it messy. Send it clean. Free, open-source dictation that runs entirely on your Mac.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://heyvedu.com/">
-  <title>HeyVedu: Private dictation for Mac</title>
-  <link rel="icon" href="assets/brand/favicon.ico" sizes="any">
-  <link rel="icon" href="assets/brand/favicon-32.png" type="image/png" sizes="32x32">
-  <link rel="icon" href="assets/brand/favicon-16.png" type="image/png" sizes="16x16">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Lato:wght@400;700;900&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261010-claude">
-  <script>
-    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister identify alias set_config reset opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_distinct_id get_property".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-    if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) posthog.init('phc_mFoT4wtbg9XKKtHVTGvngb6vWNtAmM5xMPgu4KWY3LRJ', {
-      api_host: 'https://us.i.posthog.com',
-      persistence: 'localStorage',
-      autocapture: false,
-      capture_pageview: true,
-      capture_pageleave: true,
-      disable_session_recording: true,
-      disable_surveys: true,
-      enable_heatmaps: false,
-      capture_dead_clicks: false,
-      capture_exceptions: false,
-      advanced_disable_feature_flags: true
-    });
-  </script>
-  <script>document.documentElement.classList.add('js')</script>
-  <script src="script.js?v=20261019-formats" defer></script>
-</head>
-<body>
-<a class="skip-link" href="#main">Skip to content</a>
+---
+import Layout from '../layouts/Layout.astro';
+import { DESCRIPTION, SITE } from '../data/site';
 
-<header class="site-header">
-<nav class="top" aria-label="Main navigation">
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="HeyVedu home"><img src="assets/brand/heyvedu-app-icon.png" alt="" width="26" height="26">HeyVedu</a>
-    <div class="nav-links" id="nav-links">
-      <a href="#features">Features</a>
-      <a href="#privacy">Privacy</a>
-      <a href="#install">Install</a>
-      <a href="#faq">FAQ</a>
-      <a href="https://github.com/rajan9519/heyvedu" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-    </div>
-    <a class="btn primary sm" href="https://app.heyvedu.com/download"><svg class="apple" viewBox="0 0 16 16" fill="currentColor"><path d="M11.2 8.5c0-1.7 1.4-2.5 1.5-2.6-.8-1.2-2.1-1.3-2.5-1.4-1.1-.1-2.1.6-2.6.6-.6 0-1.4-.6-2.3-.6C4.1 4.5 3 5.2 2.4 6.3c-1.2 2.1-.3 5.2.9 6.9.6.8 1.2 1.8 2.1 1.7.9 0 1.2-.5 2.2-.5s1.3.5 2.2.5c.9 0 1.5-.8 2.1-1.7.7-1 .9-1.9.9-2-.1 0-1.6-.6-1.6-2.7zM9.5 3.4c.5-.6.8-1.4.7-2.2-.7 0-1.5.5-2 1.1-.4.5-.8 1.3-.7 2.1.8.1 1.5-.4 2-1z"/></svg>Download</a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="sr-only">Open menu</span><span></span><span></span></button>
-  </div>
-</nav>
-</header>
-
-<main id="main">
+const app = {
+  '@type': 'SoftwareApplication',
+  '@id': `${SITE}/#app`,
+  name: 'HeyVedu',
+  url: `${SITE}/`,
+  description: DESCRIPTION,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'macOS 14 or later, Apple silicon',
+  downloadUrl: 'https://app.heyvedu.com/download',
+  image: `${SITE}/assets/brand/favicon-512.png`,
+  license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+  isAccessibleForFree: true,
+  inLanguage: 'en',
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+  author: { '@type': 'Person', name: 'Rajan Kumar Singh', url: 'https://github.com/rajan9519' },
+  sameAs: ['https://github.com/rajan9519/heyvedu'],
+};
+const website = { '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'HeyVedu', url: `${SITE}/` };
+---
+<Layout title="Free Offline Dictation for Mac | HeyVedu" description={DESCRIPTION} graph={[website, app]}>
 <section class="hero" id="top">
   <div class="wrap">
     <span class="pill"><b>Free</b> Open source · 100% on your Mac</span>
@@ -199,7 +162,7 @@
         <div class="node"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v16M8 4h8M8 20h8"/></svg></div><b>Typed</b><span>At your cursor, then forgotten</span></div>
       </div>
       <div class="badges"><span>No account</span><span>No history by default</span><span>Audio never saved</span><span>GPLv3 source</span></div>
-      <div class="oss-links"><a href="https://github.com/rajan9519/heyvedu#privacy" target="_blank" rel="noreferrer">Read the privacy model ↗</a><a href="https://github.com/rajan9519/heyvedu" target="_blank" rel="noreferrer">Inspect the source ↗</a><a href="https://github.com/rajan9519/heyvedu/issues" target="_blank" rel="noreferrer">Report an issue ↗</a></div>
+      <div class="oss-links"><a href="/privacy/">Read the privacy details</a><a href="https://github.com/rajan9519/heyvedu" target="_blank" rel="noreferrer">Inspect the source ↗</a><a href="https://github.com/rajan9519/heyvedu/issues" target="_blank" rel="noreferrer">Report an issue ↗</a></div>
     </div>
   </div>
 </section>
@@ -208,7 +171,7 @@
   <div class="wrap">
     <div class="sec-head reveal">
       <div><span class="eyebrow">Get started</span><h2>A Mac and <span class="it">a minute.</span></h2></div>
-      <p class="lede">Signed, notarized and self-updating. Or build it from source.</p>
+      <p class="lede">Signed, notarized and self-updating. Or build it from source. <a class="more" href="/docs/install/">Full install guide</a></p>
     </div>
     <div class="install reveal">
       <div>
@@ -235,14 +198,14 @@
       <h2 class="sr-only">Questions, answered</h2>
       <details open><summary>Is HeyVedu really free?</summary><p>Yes. HeyVedu is free and open source under the GNU GPLv3. There is no HeyVedu account or subscription.</p></details>
       <details><summary>Does it work without internet?</summary><p>Yes, after the first model downloads. Speech recognition and cleanup run entirely on your Mac.</p></details>
-      <details><summary>Does my audio leave my Mac?</summary><p>No. Recorded audio stays in memory, is never written to disk, and is transcribed on-device.</p></details>
+      <details><summary>Does my audio leave my Mac?</summary><p>No. Recorded audio stays in memory, is never written to disk, and is transcribed on-device. See <a href="/privacy/">what HeyVedu does with your data</a>.</p></details>
       <details><summary>Does HeyVedu save a dictation history?</summary><p>Not unless you ask it to. History is off by default. If you turn it on, it is saved only on your Mac, and turning it off deletes it. Audio is never saved. Debug builds log timing and errors, but not audio, transcripts, or typed keys.</p></details>
       <details><summary>Which models should I choose?</summary><p>The defaults, Parakeet and Vedu Scribe Swift, are the fastest. For the best accuracy, choose Cohere Nano for speech (about 455 MB) and Vedu Scribe Pro for cleanup (about 1.3 GB, best on a Mac with memory to spare). You can switch any time in Settings, and each one downloads only if you choose it.</p></details>
       <details><summary>Why does it need Accessibility permission?</summary><p>Accessibility access lets HeyVedu observe your push-to-talk shortcut and paste the finished text at your current cursor. Your clipboard is restored afterwards.</p></details>
       <details><summary>How does it know which app I’m in?</summary><p>When you press the shortcut, HeyVedu checks the frontmost app and, in a browser, the site’s domain, so it can pick the format and tone. That check happens on your Mac and isn’t saved or sent anywhere.</p></details>
       <details><summary>Which apps does it work in?</summary><p>Almost anything that accepts pasted text: chat, email, notes, documents, code editors, AI chats and terminals.</p></details>
       <details><summary>Which Macs are supported?</summary><p>HeyVedu requires an Apple-silicon Mac running macOS 14 or later. Dictation is currently English-only.</p></details>
-      <details><summary>How do I install it?</summary><p><a href="https://app.heyvedu.com/download">Download the disk image</a>, open it, and drag HeyVedu to Applications. The app is signed and notarized by Apple and updates itself. You can also install it with Homebrew or <a href="https://github.com/rajan9519/heyvedu#install-from-source">build it from source</a> with Xcode.</p></details>
+      <details><summary>How do I install it?</summary><p><a href="https://app.heyvedu.com/download">Download the disk image</a>, open it, and drag HeyVedu to Applications. The app is signed and notarized by Apple and updates itself. You can also install it with Homebrew or <a href="https://github.com/rajan9519/heyvedu#install-from-source">build it from source</a> with Xcode. The <a href="/docs/install/">install guide</a> has every step.</p></details>
       <details><summary>How do I get help?</summary><p>Email <a href="mailto:rajan@heyvedu.com">rajan@heyvedu.com</a> for support, or <a href="https://github.com/rajan9519/heyvedu/issues" target="_blank" rel="noreferrer">report an issue on GitHub</a>.</p></details>
     </div>
   </div>
@@ -254,9 +217,7 @@
     <div class="cta"><a class="btn primary" href="https://app.heyvedu.com/download">Download for Mac</a><a class="btn" href="https://github.com/rajan9519/heyvedu" target="_blank" rel="noreferrer">View on GitHub <span aria-hidden="true">↗</span></a></div>
   </div>
 </div>
-
-</main>
-
-<footer><div class="wrap"><span>© 2026 HeyVedu · GPLv3</span><nav aria-label="Footer navigation"><a href="https://github.com/rajan9519/heyvedu">GitHub</a><a href="https://github.com/rajan9519/heyvedu#readme">Documentation</a><a href="https://github.com/rajan9519/heyvedu/blob/main/LICENSE">License</a><a href="#privacy">Privacy</a><a href="#requirements">Requirements</a><a href="mailto:rajan@heyvedu.com">Support: rajan@heyvedu.com</a></nav></div></footer>
-</body>
-</html>
+</Layout>
+<script>
+  import '../scripts/home.js';
+</script>

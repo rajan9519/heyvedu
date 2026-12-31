@@ -7,7 +7,7 @@ from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "design/brand"
-WEB = ROOT / "assets/brand"
+WEB = ROOT / "site/public/assets/brand"
 CATALOG = ROOT / "HeyVedu/Assets.xcassets"
 
 
@@ -35,6 +35,7 @@ wordmark, mark, icon = (artwork(name) for name in ("wordmark", "mark", "app-icon
 wordmark.save(WEB / "heyvedu-wordmark.png", optimize=True)
 square(mark, 1024, 48).save(WEB / "heyvedu-mark.png", optimize=True)
 square(icon, 1024, 100).save(WEB / "heyvedu-app-icon.png", optimize=True)
+square(icon, 1024, 100).resize((78, 78), Image.Resampling.LANCZOS).save(WEB / "logo-78.png", optimize=True)  # site header
 for size in (16, 32, 192, 512):
     square(icon, size).save(WEB / f"favicon-{size}.png", optimize=True)
 square(icon, 180).save(WEB / "apple-touch-icon.png", optimize=True)

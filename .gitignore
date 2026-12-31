@@ -8,3 +8,6 @@ Config/release.env
 Config/*.local.xcconfig
 .claude/
 docs/FEATURE-PLAN.md
+node_modules/
+.astro/
+.wrangler/

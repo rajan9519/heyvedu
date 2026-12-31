@@ -1,0 +1,80 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { breadcrumbs } from '../../data/breadcrumbs';
+---
+<Layout
+  title="Install HeyVedu: Offline Dictation on Mac"
+  description="How to install HeyVedu on an Apple-silicon Mac: requirements, download, permissions, your first dictation, and fixes for common problems."
+  graph={[breadcrumbs('Install guide', '/docs/install/')]}
+>
+  <article class="doc-page">
+    <ol class="crumbs" aria-label="Breadcrumb"><li><a href="/">Home</a></li><li aria-current="page">Install guide</li></ol>
+    <h1>Install <span class="it">HeyVedu</span></h1>
+    <p class="lede">HeyVedu is a free, open-source app that types what you say into any Mac app. You need an internet connection once, to download the app and its models. After that it works offline.</p>
+    <div class="cta"><a class="btn primary" href="https://app.heyvedu.com/download">Download for Mac</a></div>
+
+    <h2 id="requirements">What you need</h2>
+    <ul>
+      <li>A Mac with Apple silicon (M1 or later). Intel Macs aren’t supported.</li>
+      <li>macOS 14 (Sonoma) or later.</li>
+      <li>About 1.2 GB of free space for the two default models.</li>
+      <li>English. HeyVedu doesn’t support other languages yet.</li>
+    </ul>
+
+    <h2 id="install">Install the app</h2>
+    <ol>
+      <li><a href="https://app.heyvedu.com/download">Download the disk image</a> and open it.</li>
+      <li>Drag HeyVedu to Applications, then open it from there.</li>
+      <li>Follow the welcome guide. It asks for two permissions and lets you practice.</li>
+    </ol>
+    <p>The app is signed and notarized by Apple, and it updates itself.</p>
+    <h3>With Homebrew</h3>
+    <div class="term"><pre>brew install --cask rajan9519/tap/heyvedu</pre></div>
+    <p>The Homebrew version currently needs macOS 26 (Tahoe). On macOS 14 or 15, use the disk image.</p>
+
+    <h2 id="permissions">Allow two permissions</h2>
+    <ul>
+      <li><strong>Microphone</strong> lets HeyVedu record while you dictate.</li>
+      <li><strong>Accessibility</strong> lets it notice your shortcut and paste the text at your cursor.</li>
+    </ul>
+    <p>You can change both in System Settings, under Privacy &amp; Security.</p>
+
+    <h2 id="first-dictation">Make your first dictation</h2>
+    <ol>
+      <li>Click where you want the text to go.</li>
+      <li>Hold <span class="kbd">⌃</span> <span class="kbd">⌥</span> (Control and Option) and wait for the indicator to say Listening.</li>
+      <li>Speak, then let go. HeyVedu tidies the text and pastes it.</li>
+    </ol>
+    <p>For longer dictation, tap the shortcut once and talk hands-free, then press it again to finish. Press Escape to cancel. You can choose another shortcut in Settings.</p>
+
+    <h2 id="models">Models and downloads</h2>
+    <p>The defaults are the fastest. You can switch in Settings, and each of the others downloads only if you choose it.</p>
+    <div class="table"><table>
+      <thead><tr><th>Model</th><th>What it does</th><th>Download</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Parakeet</strong> (default)</td><td>Turns speech into text</td><td>About 600 MB</td></tr>
+        <tr><td><strong>Cohere Nano</strong></td><td>Turns speech into text. More accurate in our tests, slightly slower</td><td>About 455 MB</td></tr>
+        <tr><td><strong>Vedu Scribe Swift</strong> (default)</td><td>Cleans up the text</td><td>About 560 MB</td></tr>
+        <tr><td><strong>Vedu Scribe Pro</strong></td><td>Cleans up the text more accurately, a little slower. Uses about 1.7 GB of memory</td><td>About 1.3 GB</td></tr>
+        <tr><td><strong>Apple Intelligence</strong></td><td>Cleans up the text. Needs macOS 26 and Apple Intelligence turned on</td><td>Part of macOS</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="offline">Check that it works offline</h2>
+    <p>Once the models have downloaded, turn off Wi-Fi and dictate into Notes. The text should appear as usual. The app you dictate into may still need a connection of its own.</p>
+
+    <h2 id="problems">Fix common problems</h2>
+    <h3>The menu says “Permissions needed”</h3>
+    <p>Turn HeyVedu on under both Microphone and Accessibility in System Settings, then open the app again.</p>
+    <h3>The text doesn’t appear</h3>
+    <p>HeyVedu pastes with <span class="kbd">⌘</span> <span class="kbd">V</span>, so the field has to accept pasted text. Choose Paste Last Dictation from the menu bar icon within five minutes to try again somewhere else.</p>
+    <h3>The first words are missing on a Bluetooth microphone</h3>
+    <p>Wait until the indicator says Listening before you speak. The device needs a moment to switch on its microphone.</p>
+    <h3>Someone else’s words show up</h3>
+    <p>HeyVedu can’t tell voices apart yet, so a person talking close by can end up in your text.</p>
+
+    <h2 id="source">Build it from source</h2>
+    <p>HeyVedu is open source under the GPLv3. The <a href="https://github.com/rajan9519/heyvedu#install-from-source">README on GitHub</a> explains how to build it with Xcode.</p>
+    <p>Still stuck? Email <a href="mailto:rajan@heyvedu.com">rajan@heyvedu.com</a> or <a href="https://github.com/rajan9519/heyvedu/issues">open an issue</a>. You can also read <a href="/privacy/">what HeyVedu does with your data</a>.</p>
+  </article>
+</Layout>

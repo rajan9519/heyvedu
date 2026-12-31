@@ -1,0 +1,26 @@
+{
+  "name": "heyvedu-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "seo": "node scripts/seo-audit.mjs",
+    "og": "'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless --hide-scrollbars --allow-file-access-from-files --window-size=1200,630 --screenshot=public/og-image.png scripts/og-image.html"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^6.0.2",
+    "@fontsource-variable/geist-mono": "^6.0.2",
+    "@fontsource/instrument-serif": "^6.0.1",
+    "@fontsource/lato": "^6.0.2",
+    "astro": "^7.5.5"
+  },
+  "devDependencies": {
+    "node-html-parser": "^9.1.0",
+    "wrangler": "^4.177.0"
+  }
+}

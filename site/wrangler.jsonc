@@ -1,0 +1,17 @@
+// The website as a Cloudflare Worker with static files only, no Worker code.
+// Workers Builds runs `npm run build && npm run seo` here and then `npx wrangler deploy` on every
+// push to main that touches site/. Setup steps are in README.md.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "heyvedu-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "heyvedu.com/*", "zone_name": "heyvedu.com" }],
+  // No second public copy of the site for search engines to find.
+  "workers_dev": false,
+  "preview_urls": false
+}
