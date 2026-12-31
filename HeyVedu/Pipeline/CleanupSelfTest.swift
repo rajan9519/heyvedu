@@ -10,7 +10,8 @@ import Foundation
 /// against a canned demo dictionary (never the user's), under `--context`'s contexts or a
 /// default set, printing the terms the pre-match sent. Only these canned phrases are
 /// printed — never real dictations. With `--transcripts <raw.tsv> <terms.txt>`, cleans every
-/// transcript `tools/speech-compare` wrote and saves the results next to them.
+/// transcript `tools/speech-compare` or `tools/cleanup-check` wrote and saves the results next
+/// to them; `--context` then takes one context.
 enum CleanupSelfTest {
     static let flag = "--cleanup-selftest"
     static let contextFlag = "--context"
@@ -110,7 +111,12 @@ enum CleanupSelfTest {
         print("Engine: \(cleaner.engine.name) · availability: \(cleaner.availability)")
         if let index = arguments.firstIndex(of: transcriptsFlag) {
             guard arguments.indices.contains(index + 2) else { return print("usage: \(transcriptsFlag) <raw.tsv> <terms.txt>") }
-            await runTranscripts(URL(filePath: arguments[index + 1]), terms: URL(filePath: arguments[index + 2]), cleaner: cleaner)
+            var name: String?
+            if let flag = arguments.firstIndex(of: contextFlag), arguments.indices.contains(flag + 1) { name = arguments[flag + 1] }
+            guard let context = context(named: name ?? "plain") else { return print("Unknown context: \(name ?? "")") }
+            await runTranscripts(
+                URL(filePath: arguments[index + 1]), terms: URL(filePath: arguments[index + 2]),
+                context: context, suffix: name.map { "-\($0)" } ?? "", cleaner: cleaner)
             return
         }
         if arguments.contains(vocabFlag) {
@@ -137,7 +143,9 @@ enum CleanupSelfTest {
 
     /// Cleanup, then dictionary replacement, as a dictation gets them. Columns: clip, what was
     /// said, then one transcript per speech model.
-    private static func runTranscripts(_ file: URL, terms: URL, cleaner: TextCleaner) async {
+    private static func runTranscripts(
+        _ file: URL, terms: URL, context: CleanupContext, suffix: String, cleaner: TextCleaner
+    ) async {
         guard let table = try? String(contentsOf: file, encoding: .utf8),
               let termList = try? String(contentsOf: terms, encoding: .utf8) else { return print("can't read the files") }
         let entries = termList.split(separator: "\n").filter { !$0.hasPrefix("#") }.map { line in
@@ -154,7 +162,7 @@ enum CleanupSelfTest {
                 if cleaned[transcript] == nil {
                     cleaner.prepare()
                     let started = ContinuousClock.now
-                    let result = await cleaner.clean(transcript, vocabulary: vocabulary)
+                    let result = await cleaner.clean(transcript, context: context, vocabulary: vocabulary)
                     elapsed += ContinuousClock.now - started
                     if result.fallbackReason != nil { fallbacks += 1 }
                     cleaned[transcript] = matcher.apply(to: result.text).replacing(/[\t\n]+/, with: " ")
@@ -162,7 +170,7 @@ enum CleanupSelfTest {
                 rows[row][column] = cleaned[transcript] ?? transcript
             }
         }
-        let output = file.deletingLastPathComponent().appending(path: "cleaned-\(cleaner.engine.rawValue).tsv")
+        let output = file.deletingLastPathComponent().appending(path: "cleaned-\(cleaner.engine.rawValue)\(suffix).tsv")
         do {
             try rows.map { $0.joined(separator: "\t") }.joined(separator: "\n").write(to: output, atomically: true, encoding: .utf8)
             print("\(cleaned.count) transcripts, \(fallbacks) fallbacks, average \(elapsed / max(1, cleaned.count)) → \(output.path)")

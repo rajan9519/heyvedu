@@ -10,9 +10,10 @@ import os
 /// - Vedu Scribe Pro: the same fine-tune on Qwen3.5-2B; more accurate, somewhat slower.
 /// - Apple Intelligence: on-device Foundation Model (text never leaves the Mac).
 ///
-/// There is no timeout: slow responses are awaited. The engine's output is used as is; only
-/// when an engine cannot produce text (unavailable, refusal, error) is the raw transcript
-/// used, so a dictation is never lost.
+/// There is no timeout: slow responses are awaited. The engine's output is used as is, except
+/// that `NameGuard` puts back names it swapped for others, `SpokenAmounts` protects amounts said
+/// in two parts and `LostWords` asks again when a contrast or choice went missing; only when an engine cannot produce text (unavailable, refusal, error)
+/// is the raw transcript used, so a dictation is never lost.
 @Observable
 final class TextCleaner {
     /// Raw values are persisted (settings and history); keep them stable. `dictationModel` is
@@ -266,7 +267,13 @@ final class TextCleaner {
             do {
                 var chunkContext = context
                 chunkContext.vocab = vocabulary.terms(for: chunk)
-                let cleaned = try await backend.clean(chunk, instructions: instructions, context: chunkContext)
+                var output = try await backend.clean(
+                    SpokenAmounts.joined(chunk), instructions: instructions, context: chunkContext)
+                if LostWords.isMissing(from: output, said: chunk), let reworded = LostWords.reworded(chunk) {
+                    output = await recover(reworded, said: chunk, instructions: instructions, context: chunkContext) ?? output
+                }
+                let cleaned = SpokenAmounts.restoringParts(
+                    from: chunk, in: NameGuard.restoringNames(from: chunk, in: output, vocabulary: chunkContext.vocab))
                 // Empty is valid: filler-only speech ("um") has no written form.
                 if !cleaned.isEmpty { outputs.append(cleaned) }
             } catch {
@@ -278,6 +285,24 @@ final class TextCleaner {
             text: Self.join(outputs.filter { !$0.isEmpty }, context: context),
             fallbackReason: fallbackReason
         )
+    }
+
+    /// Cleans again after a loss: first the whole reworded chunk, then all but the sentences cleanup
+    /// keeps getting wrong. Nil when neither helps, which leaves the first result.
+    private func recover(
+        _ reworded: String, said: String, instructions: String, context: CleanupContext
+    ) async -> String? {
+        if let second = try? await backend.clean(SpokenAmounts.joined(reworded), instructions: instructions, context: context),
+           !LostWords.isMissing(from: second, said: said) { return second }
+        guard let pieces = LostWords.keepingChoices(reworded) else { return nil }
+        var outputs: [String] = []
+        for piece in pieces {
+            let text = SpokenAmounts.joined(piece.text)
+            let cleaned = piece.isKept ? text : try? await backend.clean(text, instructions: instructions, context: context)
+            guard let cleaned else { return nil }
+            outputs.append(cleaned)
+        }
+        return Self.join(outputs.filter { !$0.isEmpty }, context: context)
     }
 
     /// Chunks are joined with spaces, except that an email or note keeps its layout: a chunk

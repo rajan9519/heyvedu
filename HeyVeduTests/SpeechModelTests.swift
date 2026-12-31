@@ -105,3 +105,24 @@ struct SpeechModelTests {
         try await wait { model.isReady }
     }
 }
+
+struct NanoRunawayTests {
+    @Test func loopsAreCaught() {
+        #expect(CohereNanoEngine.isRunaway("The population is 1,400,000,000,000,000.", cappedWindows: 0))
+        #expect(CohereNanoEngine.isRunaway("over and over and over", cappedWindows: 1))
+    }
+
+    @Test func ordinaryNumbersAreNot() {
+        for text in ["It costs $2,300,000,000.", "The budget is 12,500,000.", "", "Call 9845000000."] {
+            #expect(!CohereNanoEngine.isRunaway(text, cappedWindows: 0))
+        }
+    }
+
+    @Test func aScaleWrittenTwiceIsWrittenOnce() {
+        #expect(CohereNanoEngine.withoutDoubledScale("It is 4,600,000,000 million years old.") == "It is 4,600,000,000 years old.")
+        #expect(CohereNanoEngine.withoutDoubledScale("About 4,600,000,000, million years.") == "About 4,600,000,000 years.")
+        for text in ["We had 1,400 million visits.", "It cost 12,000 thousand.", "1,400,000,000 users", "2,300,000 billion"] {
+            #expect(CohereNanoEngine.withoutDoubledScale(text) == text)
+        }
+    }
+}

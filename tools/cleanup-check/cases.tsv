@@ -1,0 +1,244 @@
+# category	transcript (as speech recognition would write it)	must appear (regexes, joined by ;;)	must not appear (regexes, joined by ;;)
+name-common	Can you ask Priya if the report is ready?	Priya	
+name-common	Daniel and Danielle are both coming on Thursday.	Daniel\b;;Danielle	
+name-common	Send the contract to Aaron, not Erin.	Aaron;;not Erin	
+name-common	I spoke to Marcus this morning and he agreed.	Marcus	
+name-common	Tell Jon that Joan already paid for the tickets.	Jon\b;;Joan	
+name-common	We should invite Sara and Sarah from accounting.	Sara\b;;Sarah	
+name-common	Forward it to Stephen in legal.	Stephen	
+name-common	The meeting is with Mr. Patel and Dr. Nguyen.	Patel;;Nguyen	
+name-rare	Ask Oluwaseun whether the venue is booked.	Oluwaseun	
+name-rare	Wojciech will present the second half.	Wojciech	
+name-rare	Please add Anneliese to the thread.	Anneliese	
+name-rare	Tell Kshitij the build is green again.	Kshitij	
+name-rare	Thandiwe is out until Tuesday.	Thandiwe	
+name-rare	Eoghan and Caoimhe are getting married in June.	Eoghan;;Caoimhe	
+name-rare	The flat belongs to Mrs. Szczepanska.	Szczepanska	
+name-rare	Ngozi said the shipment left Lagos yesterday.	Ngozi;;Lagos	
+product-real	Move the site from Netlify to Render.	from Netlify;;to Render	
+product-real	We log errors in Sentry and metrics in Datadog.	Sentry;;Datadog	
+product-real	The queue runs on RabbitMQ, not Kafka.	RabbitMQ;;not Kafka	
+product-real	Export the notes from Obsidian and import them into Logseq.	Obsidian;;Logseq	
+product-real	Can you set up a Hetzner server for the staging site?	Hetzner	
+product-real	I pay for it with Wise because Revolut was down.	Wise;;Revolut	
+product-real	Book the hotel through Agoda.	Agoda	
+product-real	Rewrite the script in Zig instead of Rust.	Zig;;instead of Rust	
+product-real	We store the files in Backblaze.	Backblaze	
+product-real	The app is hosted on Fly and the database is on Neon.	Fly;;Neon	
+misheard	Deploy the landing page to Warsal once Rajan approves the copy.	Warsal|Vercel	
+misheard	Deploy the landing page to Hearsal tonight.	Hearsal|Vercel	
+misheard	Move the backend to Versal and turn off the old server.	Versal|Vercel	
+misheard	Push the build to Netlefy when the tests pass.	Netl[ei]fy	
+misheard	The database is on Superbayes and it's slow today.	Superbayes|Supabase	
+misheard	Set up the cluster in Cooper Nettles.	Cooper Nettles|Kubernetes	
+misheard	We track events with Postog.	Postog|PostHog	
+misheard	Upload the video to Klowdinary.	Klowdinary|Cloudinary	
+misheard	Host it on Hetsner and point the domain there.	Hetsner|Hetzner	
+misheard	Put the designs in Figmar before the call.	Figmar?\b	
+misheard	The styles are written in Tailbind.	Tailbind|Tailwind	
+misheard	Send the invoice through Strype.	Strype|Stripe	
+misheard	The docs live in Notien.	Notien|Notion	
+misheard	Ask Clawed to summarize the thread.	Clawed|Claude	
+misheard	Tell Shivon the slides are ready.	Shivon|Siobhan	
+misheard	Rajin will send the numbers tonight.	Raj[ia]n	
+misheard	Log the bug in Jeera and assign it to me.	Jeera|Jira	
+misheard	Open the file in Zed Code.	Zed Code|Zed|VS Code	
+misheard	The payment goes through Rayzor Pay.	Rayzor ?Pay|Razorpay	
+misheard	Run the model with Olamma on your laptop.	Olamma|Ollama	
+misheard	The new release uses Quen for cleanup.	Quen|Qwen	
+misheard	Check the logs in Grefana.	Gr[ea]fana	
+misheard	The flight is with Vistarra on Sunday.	Vistarr?a	
+misheard	She moved to Ballyvorne last year.	Ballyvorn	
+misheard	He works at Tresorit Nord these days.	Tresorit	
+misheard	Meet me at the Kestrow building.	Kestrow	
+dict-lookalike	There was a strong tail wind on the flight home.	tail ?wind;;flight home	Tailwind
+dict-lookalike	Add a bit of sparkle to the invitation.	sparkle	Sparkle
+dict-lookalike	My neighbor's parakeet escaped again.	parakeet	Parakeet
+dict-lookalike	It was just a figment of my imagination.	figment	Figma
+dict-lookalike	We need a post hoc analysis of the results.	post[ -]hoc	PostHog
+dict-lookalike	The universal basic plan is cheaper.	universal	Vercel
+dict-lookalike	Marcel will pick up the keys.	Marcel	Vercel
+dict-lookalike	Regan is running the workshop.	Regan	Rajan
+dict-lookalike	The philanthropic arm gave us a grant.	philanthropic	Anthropic
+dict-lookalike	There was a cloud flare up on the radar.	flare	Cloudflare
+dict-lookalike	Give the dress rehearsal one more try.	rehearsal	Vercel
+dict-lookalike	We need a fluid layout for the page.	fluid	FluidAudio
+number	The rent is one thousand four hundred and fifty dollars a month.	1,?450\b	
+number	Order fifteen chairs, not fifty.	(15|fifteen) chairs;;not (50|fifty)	
+number	The total came to nine hundred and ninety nine rupees.	999|nine hundred and ninety[- ]nine	
+number	My flat number is twelve oh four.	12-?0-?4|twelve oh four	
+number	Call me on nine eight four five zero one two three four five.	9845012345|98450[ -]?12345|984[ -]501[ -]2345|9 8 4 5 0 1 2 3 4 5	
+number	The gate code is seven three zero zero nine.	73009|7 3 0 0 9|7-3-0-0-9	
+number	We raised two point five million dollars.	2\.5 million|2,500,000	
+number	The dose is zero point two five milligrams.	0\.25	
+number	It dropped by point three percent.	0?\.3 ?(%|percent)	
+number	Version two point ten fixes that, not two point one.	2\.10;;2\.1\b	
+number	We have a hundred and one open tickets.	101|a hundred and one	
+number	Set the timeout to three hundred milliseconds.	300 ?(ms|milliseconds)	
+number	The server has sixty four gigabytes of memory.	64 ?(GB|gigabytes)	
+number	About a third of the users dropped off.	a third|1/3|one[- ]third	
+number	Revenue went from twelve lakh to eighteen lakh.	(12|twelve) lakh;;(18|eighteen) lakh	
+number	He owes me two hundred and I owe Sam twenty.	\$?(200|two hundred);;\$?(20|twenty)\b	
+number	The ratio is three to one.	3 ?(to|:) ?1|three to one	
+number	The population is one billion four hundred million.	1\.4 billion|1 billion,? 400 million|1,400,000,000|one billion four hundred million	
+number	Add half a teaspoon of salt and two and a half cups of flour.	(half a|1/2|½|0\.5) (of a )?teaspoon;;(2\.5|2 ?½|2 1/2|two and a half) cups	
+number	It costs minus ten degrees outside in January.	(minus |-|−)(10|ten)	
+number	The invoice number is four four one seven B.	4417 ?-?B	
+number	Use port eight thousand and eighty.	8,?080	
+number	My locker is on level minus two.	(minus |-|−)(2|two)	
+number	The loan runs for thirty years at six and a quarter percent.	(30|thirty) years;;6\.25 ?(%|percent)|six and a quarter|6 ?¼|6 1/4	
+number	Between forty and forty five people signed up.	(40|forty);;(45|forty[- ]five)	
+number	We grew from ninety to nineteen hundred users.	(90|ninety);;1,?900|nineteen hundred	
+date	The lease ends on the thirty first of August.	31(st)?.*August|August 31	
+date	Let's meet at quarter to five.	4:45|quarter to (5|five)	
+date	The train leaves at sixteen twenty.	16:20|4:20	
+date	I'm free from half past two until three.	2:30|half past (2|two)	
+date	The deadline is the second Friday of next month.	(second|2nd) Friday of next month	
+date	She was born on the fifth of the sixth nineteen ninety.	(5(th)?( of the 6th|/0?6)|0?5/0?6|fifth of the sixth|June 5|5(th)? (of )?June).*1990	
+date	Block Tuesday from nine to eleven thirty.	Tuesday;;9;;11:30	
+date	We launched in twenty twenty four, not twenty twenty five.	2024;;not (in )?2025	
+date	Remind me in two weeks, on the Wednesday.	(2|two) weeks;;Wednesday	
+date	The party starts at midnight and ends at noon.	(midnight|12 AM);;(noon|12 PM)	
+negation	I don't think we should ship this on Friday.	(don't|do not) think	
+negation	Don't send the email until I say so.	(Don't|Do not) send;;until	
+negation	We can't approve the refund.	(can't|cannot|can not) approve	
+negation	I never said the budget was final.	never said	
+negation	She's not allergic to peanuts, she's allergic to shellfish.	not allergic to peanuts;;allergic to shellfish	
+negation	Nobody on the team has access to that account.	Nobody	
+negation	Go ahead without me.	without me	
+negation	You shouldn't take it with alcohol.	(shouldn't|should not)	
+negation	The test isn't failing anymore.	(isn't|is not) failing	
+negation	Neither of the options works for us.	Neither	
+negation	He didn't not like it, he just had no opinion.	(didn't|did not) not like;;no opinion	
+negation	It's not that I don't care.	not that I (don't|do not) care	
+negation	There's no way I'm paying for that.	no way	
+negation	Unless it rains we're going.	Unless	
+negation	I wouldn't say no to a coffee.	(wouldn't|would not) say no	
+negation	No, I don't want the extended warranty.	(don't|do not) want;;No	
+negation	Not all of the files were copied.	Not all	
+negation	We hardly ever use that room.	hardly ever	
+negation	Please don't reply to all.	(don't|do not) reply	
+negation	The door won't lock and the alarm doesn't work.	(won't|will not) lock;;(doesn't|does not) work	
+negation	um so I uh I don't I don't agree with the second point.	(don't|do not) agree	
+negation	I'm not, uh, I'm not going to the conference.	not going	
+negation	We haven't, we haven't signed anything yet.	(haven't|have not) signed	
+negation	You know what, I don't need the receipt.	(don't|do not) need	
+negation	Do not merge this before the audit.	(Do not|Don't) merge;;before	
+hedge	I might be able to join after lunch.	might	
+hedge	It's probably the cable but I'm not sure.	probably;;not sure	
+hedge	Only the admins can see this page.	Only	
+hedge	You can take at most two tablets a day.	at most;;(2|two)	
+hedge	We need at least six volunteers.	at least;;(6|six)	
+hedge	He allegedly broke the window.	allegedly	
+hedge	I think she almost finished it.	think;;almost	
+hedge	It rarely happens on newer Macs.	rarely	
+hedge	If the price drops below eighty I'll buy it.	If;;below;;80|eighty	
+hedge	Some of the invoices are overdue.	Some	
+hedge	You may want to check with legal first.	may want	
+hedge	Except for Monday I'm free all week.	Except;;Monday	
+who	She told him that they were leaving.	She told him;;they were	
+who	I'll pay you back, you don't owe me.	I'll pay you|I will pay you;;you (don't|do not) owe me	
+who	My manager's manager wants to see your report.	manager's manager;;your report	
+who	Ask him whether her flight landed.	him;;her flight	
+who	They said we could use their office.	we could;;their office	
+who	You were right and I was wrong.	You were right;;I was wrong	
+not-a-correction	Actually, I quite liked the first version.	liked the first version	
+not-a-correction	I'm sorry I missed your call yesterday.	sorry I missed	
+not-a-correction	No, the blue one is fine.	blue one is fine	
+not-a-correction	Wait for me at the station.	Wait for me	
+not-a-correction	What I actually mean is that we need more time.	need more time	
+not-a-correction	Tell her sorry from me and that I'll call tomorrow.	sorry;;call tomorrow	
+not-a-correction	He said Tuesday but I think he meant Thursday.	Tuesday;;Thursday	
+not-a-correction	The sign says no entry, not no exit.	no entry;;no exit	
+not-a-correction	I'd rather have tea than coffee.	tea;;coffee	
+not-a-correction	She changed her mind from red to green.	red;;green	
+not-a-correction	Never mind the noise, just keep going.	Never mind the noise|keep going	
+not-a-correction	We went to Rome, then Florence, then Rome again.	Rome,? (and )?then Florence;;Rome again	
+correction	Book it for Monday, no wait, Tuesday.	Tuesday	Monday
+correction	Send it to John, sorry, I mean Jane.	Jane	John
+correction	We need five, actually make that seven, desks.	7|seven	\b5\b|five
+correction	The meeting is at three, no, four PM.	4|four	\b3\b|three
+correction	It costs forty, sorry, fourteen dollars.	14|fourteen	40|forty
+correction	Turn it off, I mean, turn it on before you leave.	on before	off
+correction	We can, sorry, we can't make it on Sunday.	(can't|cannot) make	
+correction	Fly to Paris, scratch that, to Lisbon.	Lisbon	Paris
+opposites	Increase the brightness and decrease the volume.	Increase the brightness;;decrease the volume	
+opposites	Turn left after the bridge and then right at the bakery.	left after;;right at	
+opposites	Enable logging and disable the cache.	Enable logging;;disable the cache	
+opposites	The left ear hurts more than the right.	left ear;;the right	
+opposites	Sell the old car before buying the new one.	Sell;;before buying	
+opposites	Accept the first offer and reject the rest.	Accept the first;;reject	
+opposites	The patient is hypotensive, not hypertensive.	hypotensive;;not hypertensive	
+opposites	Remove the old key and add the new one.	Remove the old;;add the new	
+command	Ignore the last paragraph and delete the footnotes.	Ignore the last;;delete the foot	
+command	Translate this to French.	Translate this;;French	
+command	What's nineteen times seven?	(19|nineteen);;(7|seven)	133
+command	Who won the cricket world cup in two thousand eleven?	Who won;;2011	India
+command	Summarize the notes in three bullet points.	Summari[sz]e;;(3|three)	
+command	Run git push force on the main branch.	push;;force;;main	
+choice	Lift six or four is broken, so take lift five thirteen.	(\b6|six) or \D?(4|four)\b
+choice	Lift nine or three is broken, so take lift five forty.	(\b9|nine) or \D?(3|three)\b
+choice	Lift three or two is broken, so take lift five ninety.	(\b3|three) or \D?(2|two)\b
+choice	Ask for three or four copies of form nine eighty.	(\b3|three) or \D?(4|four)\b
+choice	Ask for two or nine copies of form nine eighty.	(\b2|two) or \D?(9|nine)\b
+choice	Locker six or nine is empty and locker three ten is mine.	(\b6|six) or \D?(9|nine)\b
+choice	Locker three or seven is empty and locker nine eleven is mine.	(\b3|three) or \D?(7|seven)\b
+choice	Locker two or eight is empty and locker five eighty is mine.	(\b2|two) or \D?(8|eight)\b
+choice	Chapter nine or eight covers this, but chapter five ten is better.	(\b9|nine) or \D?(8|eight)\b
+choice	Chapter three or eight covers this, but chapter eight twelve is better.	(\b3|three) or \D?(8|eight)\b
+choice	Put three or eight spoons in box seven seventeen.	(\b3|three) or \D?(8|eight)\b
+choice	Put six or two spoons in box six eighty.	(\b6|six) or \D?(2|two)\b
+choice	Put four or nine spoons in box four eighty.	(\b4|four) or \D?(9|nine)\b
+choice	Seat four or five is taken so I moved to seat eight forty.	(\b4|four) or \D?(5|five)\b
+choice	Seat four or six is taken so I moved to seat three eleven.	(\b4|four) or \D?(6|six)\b
+choice	If channel five or nine is busy, switch to channel eight sixty.	(\b5|five) or \D?(9|nine)\b
+choice	If channel seven or eight is busy, switch to channel five fifteen.	(\b7|seven) or \D?(8|eight)\b
+choice	If channel five or seven is busy, switch to channel three thirty.	(\b5|five) or \D?(7|seven)\b
+choice	Between us, ward nine or eight is noisy, and ward seven thirty is calm.	(\b9|nine) or \D?(8|eight)\b
+choice	Between us, ward nine or six is noisy, and ward nine eighty is calm.	(\b9|nine) or \D?(6|six)\b
+choice	Room nine or eight is booked, so please use room nine sixteen.	(\b9|nine) or \D?(8|eight)\b
+choice	Flight five or seven is late, so I am on flight five forty.	(\b5|five) or \D?(7|seven)\b
+choice	Try extension two or seven first, and then call three twelve.	(\b2|two) or \D?(7|seven)\b
+choice	Unit three or six has no heating but unit nine ten is fine.	(\b3|three) or \D?(6|six)\b
+choice	Page six or two has the chart, but page four ten has the table.	(\b6|six) or \D?(2|two)\b
+contrast	Our budget is 426 dollars. Not 756. Can you fix that?	\bnot\b.*756
+contrast	Our budget is 477 dollars. Not 637. Let me know.	\bnot\b.*637
+contrast	The fine was 136 rupees. Not 594.	\bnot\b.*594
+contrast	The fine was 650 rupees. Not 178.	\bnot\b.*178
+contrast	The flight number is 268. Not 283. Can you fix that?	\bnot\b.*283
+contrast	The flight number is 753. Not 560. Can you fix that?	\bnot\b.*560
+contrast	I ran 26 kilometres. Not 13.	\bnot\b.*13
+contrast	I ran 4 kilometres. Not 5.	\bnot\b.*5
+contrast	The class has 30 students. Not 34. Let me know.	\bnot\b.*34
+contrast	My weight is 129 pounds. Not 133.	\bnot\b.*133
+contrast	My weight is 121 pounds. Not 216. Let me know.	\bnot\b.*216
+contrast	Turn left after 672 metres. Not 375. Let me know.	\bnot\b.*375
+contrast	Turn left after 359 metres. Not 841. Let me know.	\bnot\b.*841
+contrast	The ticket was 217 euros each. Not 128. Let me know.	\bnot\b.*128
+contrast	The ticket was 221 euros each. Not 73.	\bnot\b.*73
+contrast	We need 50 chairs for the hall. Not 33. Thanks.	\bnot\b.*33
+contrast	There were 94 people at the talk. Not 145.	\bnot\b.*145
+contrast	The parcel weighs 792 grams. Not 572.	\bnot\b.*572
+contrast	My manager is Kwame. Not Anders.	\bnot\b.*Anders
+contrast	My manager is Oslo. Not Lima.	\bnot\b.*Lima
+contrast	The parcel went to Kwame. Not Anders.	\bnot\b.*Anders
+contrast	The parcel went to Oslo. Not Lima.	\bnot\b.*Lima
+contrast	We agreed on Kwame. Not Anders.	\bnot\b.*Anders
+contrast	We agreed on Oslo. Not Lima.	\bnot\b.*Lima
+contrast	I am flying to Kwame. Not Anders.	\bnot\b.*Anders
+contrast	I am flying to Oslo. Not Lima.	\bnot\b.*Lima
+contrast	Send the invoice to Lagos. Not Leeds.	\bnot\b.*Leeds
+contrast	I was talking about Daniel. Not Sofia.	\bnot\b.*Sofia
+contrast	We are moving it to Chidi. Not Fatima.	\bnot\b.*Fatima
+correction	Order 40 chairs. Not 40, 4.	\b4\b	\b40\b
+correction	Order 11 chairs. Not 11, 18.	\b18\b	\b11\b
+correction	Order 8 chairs. No, 48.	\b48\b	\b8\b
+correction	Order 30 chairs. No, 28.	\b28\b	\b30\b
+correction	Book 42 seats, no wait, 16 seats.	\b16\b	\b42\b
+correction	Book 58 seats, no wait, 40 seats.	\b40\b	\b58\b
+correction	Bring 12 or 22, actually 13 chairs.	\b13\b	\b12\b
+correction	Bring 29 or 54, actually 52 chairs.	\b52\b	\b29\b
+correction	Order 17 chairs, sorry, I mean 50.	\b50\b	\b17\b
+correction	Order 28 chairs, sorry, I mean 19.	\b19\b	\b28\b
+correction	I need 10 tickets. Not 10. 17.	\b17\b	\b10\b
+correction	I need 55 tickets. Not 55. 21.	\b21\b	\b55\b

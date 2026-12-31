@@ -68,7 +68,7 @@
       <a class="btn primary" href="https://app.heyvedu.com/download"><svg class="apple" viewBox="0 0 16 16" fill="currentColor"><path d="M11.2 8.5c0-1.7 1.4-2.5 1.5-2.6-.8-1.2-2.1-1.3-2.5-1.4-1.1-.1-2.1.6-2.6.6-.6 0-1.4-.6-2.3-.6C4.1 4.5 3 5.2 2.4 6.3c-1.2 2.1-.3 5.2.9 6.9.6.8 1.2 1.8 2.1 1.7.9 0 1.2-.5 2.2-.5s1.3.5 2.2.5c.9 0 1.5-.8 2.1-1.7.7-1 .9-1.9.9-2-.1 0-1.6-.6-1.6-2.7zM9.5 3.4c.5-.6.8-1.4.7-2.2-.7 0-1.5.5-2 1.1-.4.5-.8 1.3-.7 2.1.8.1 1.5-.4 2-1z"/></svg>Download for Mac</a>
       <a class="btn" href="#features">See what it does <span aria-hidden="true">↓</span></a>
     </div>
-    <div class="meta"><span>No account</span><span>No history</span><span>Works offline</span></div>
+    <div class="meta"><span>No account</span><span>No history by default</span><span>Works offline</span></div>
 
     <span class="anchor" id="how"></span>
     <div class="stage" id="stage" role="region" aria-label="Animated demo of HeyVedu dictating into Slack, Notes, Mail, Claude and Messages">
@@ -166,7 +166,7 @@
       </article>
       <article class="card reveal">
         <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6M12 9v6"/></svg></div>
-        <div><h3>Pick your cleanup</h3><p>Vedu Scribe Swift for speed, Vedu Scribe Pro for accuracy (both HeyVedu’s own on-device models), or Apple Intelligence.</p></div>
+        <div><h3>Pick your models</h3><p>Clean up with Vedu Scribe Swift for speed, Vedu Scribe Pro for accuracy, or Apple Intelligence. Transcribe with Parakeet or Cohere Nano. All of them run on your Mac.</p></div>
       </article>
     </div>
   </div>
@@ -198,7 +198,7 @@
         <div class="node"><div class="ico" style="font-family:var(--serif);font-size:22px">Aa</div><b>Clean up</b><span>Vedu Scribe, on-device</span></div>
         <div class="node"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v16M8 4h8M8 20h8"/></svg></div><b>Typed</b><span>At your cursor, then forgotten</span></div>
       </div>
-      <div class="badges"><span>No account</span><span>No history</span><span>Audio never saved</span><span>GPLv3 source</span></div>
+      <div class="badges"><span>No account</span><span>No history by default</span><span>Audio never saved</span><span>GPLv3 source</span></div>
       <div class="oss-links"><a href="https://github.com/rajan9519/heyvedu#privacy" target="_blank" rel="noreferrer">Read the privacy model ↗</a><a href="https://github.com/rajan9519/heyvedu" target="_blank" rel="noreferrer">Inspect the source ↗</a><a href="https://github.com/rajan9519/heyvedu/issues" target="_blank" rel="noreferrer">Report an issue ↗</a></div>
     </div>
   </div>
@@ -236,7 +236,8 @@
       <details open><summary>Is HeyVedu really free?</summary><p>Yes. HeyVedu is free and open source under the GNU GPLv3. There is no HeyVedu account or subscription.</p></details>
       <details><summary>Does it work without internet?</summary><p>Yes, after the first model downloads. Speech recognition and cleanup run entirely on your Mac.</p></details>
       <details><summary>Does my audio leave my Mac?</summary><p>No. Recorded audio stays in memory, is never written to disk, and is transcribed on-device.</p></details>
-      <details><summary>Does HeyVedu save a dictation history?</summary><p>No. HeyVedu does not store a dictation history. Debug builds log timing and errors, but not audio, transcripts, or typed keys.</p></details>
+      <details><summary>Does HeyVedu save a dictation history?</summary><p>Not unless you ask it to. History is off by default. If you turn it on, it is saved only on your Mac, and turning it off deletes it. Audio is never saved. Debug builds log timing and errors, but not audio, transcripts, or typed keys.</p></details>
+      <details><summary>Which models should I choose?</summary><p>The defaults, Parakeet and Vedu Scribe Swift, are the fastest. For the best accuracy, choose Cohere Nano for speech (about 455 MB) and Vedu Scribe Pro for cleanup (about 1.3 GB, best on a Mac with memory to spare). You can switch any time in Settings, and each one downloads only if you choose it.</p></details>
       <details><summary>Why does it need Accessibility permission?</summary><p>Accessibility access lets HeyVedu observe your push-to-talk shortcut and paste the finished text at your current cursor. Your clipboard is restored afterwards.</p></details>
       <details><summary>How does it know which app I’m in?</summary><p>When you press the shortcut, HeyVedu checks the frontmost app and, in a browser, the site’s domain, so it can pick the format and tone. That check happens on your Mac and isn’t saved or sent anywhere.</p></details>
       <details><summary>Which apps does it work in?</summary><p>Almost anything that accepts pasted text: chat, email, notes, documents, code editors, AI chats and terminals.</p></details>

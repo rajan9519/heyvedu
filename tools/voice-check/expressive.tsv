@@ -1,0 +1,11 @@
+# clip	speaker	spoken text	must appear after cleanup	must not appear
+whisper1	monika	The baby just fell asleep, so I can't talk. Tell Arjun to bring two packets of milk, not three.	(can't|cannot) talk;;(two|2) packets;;not (three|3)	
+whisper2	victor	I'm still in the meeting. I don't agree with the new price, but let's discuss it at four.	(don't|do not) agree;;(four|4)	
+shout1	myke	I'm on the platform and the train is late! Start without me, and don't wait for the slides!	without me;;(don't|do not) wait	
+shout2	caroline	Order thirty five chairs for Saturday! Not forty five!	35|thirty[- ]five;;not;;45|forty[- ]five	
+rushed	hafsah	We got the contract! It's worth two hundred and forty thousand dollars, and they want to start on Monday!	240,?000|240K|two hundred and forty;;Monday	
+tired	james	I haven't slept since yesterday, so please move my nine o'clock call to Thursday.	(haven't|have not) slept;;9|nine;;Thursday	
+laughing	anamaria	I can't believe he forgot the cake. Tell everyone dinner is at seven, not six.	forgot;;7|seven;;not (six|6|at)	
+crying	ann	My phone was stolen at the station. Please block the card ending in four two one nine.	stolen;;4219|4-2-1-9|4 2 1 9|four two one nine	
+child	jessica	Can grandma come to my school play on Friday? It starts at three.	Friday;;(three|3)	
+breathless	aussie	I'm running up the stairs. Give me five minutes, and don't let them leave.	(five|5) minutes;;(don't|do not) let	
