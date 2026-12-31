@@ -84,6 +84,9 @@ To build and launch the same Debug app without Xcode's UI:
 ./scripts/run.sh
 ```
 
+Debug builds run cleanup 2–4 times slower than a release. To try the app at its real
+speed, use `./scripts/run.sh --fast`.
+
 If `xcode-select` points to Command Line Tools instead of Xcode, set
 `DEVELOPER_DIR` for that invocation:
 
@@ -225,7 +228,7 @@ sections link there until you do.
 | Model | Notes |
 | --- | --- |
 | **Parakeet** | Default. NVIDIA Parakeet TDT 0.6B v3, the fastest; about 600 MB. |
-| **Cohere Nano** | [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano). Better with names and technical terms in our first tests, which were small (one speaker, 26 sentences). Usually under a tenth of a second slower; about 455 MB. |
+| **Cohere Nano** | [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano). More accurate in our tests: 150 dictations by 21 computer voices with different accents, repeated with noise and other changes, had a wrong name, number or “not” in 0.5% of clips, against 2.9% with Parakeet (not counting clips with someone else talking). Usually under a tenth of a second slower; about 455 MB. |
 
 Both run on your Mac and transcribe English. Choose one in **Settings › Models**. HeyVedu
 keeps using the current model until the new one has downloaded and loaded, so you can
@@ -400,6 +403,7 @@ and deletes the old one.
 
 ## Current limitations
 
+- Someone else talking close by can end up in your dictation
 - English dictation only
 - Apple silicon only
 - Signed releases require a Developer ID certificate and notarization credentials

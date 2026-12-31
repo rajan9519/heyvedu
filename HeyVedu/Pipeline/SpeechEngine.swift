@@ -94,8 +94,35 @@ actor CohereNanoEngine: SpeechEngine {
     func transcribe(_ samples: [Float]) async throws -> String {
         guard let models else { throw TranscriberError.modelNotReady }
         // Verbatim: Vedu Scribe removes fillers, and was trained on transcripts that have them.
-        return try await pipeline.transcribeLong(
-            audio: samples, models: models, language: .english, transcriptMode: .verbatim).text
+        var result = try await pipeline.transcribeLong(
+            audio: samples, models: models, language: .english, transcriptMode: .verbatim)
+        // Large spoken numbers can loop ("1,400,000,000,000,…") until the decoder is full, which
+        // also loses everything said after them. Only then decode again with a repetition
+        // penalty: 1.5 wrote every looping test clip right, while 1.4 kept zeros too many and 1.6
+        // started to garble numbers. The second retry also blocks repeats outright.
+        var retried = false
+        for blockedRepeat in [0, 3] where Self.isRunaway(result.text, cappedWindows: result.cappedWindows) {
+            DebugTrace.write("model: cohereNano looped, decoding again")
+            result = try await pipeline.transcribeLong(
+                audio: samples, models: models, language: .english, transcriptMode: .verbatim,
+                repetitionPenalty: 1.5, noRepeatNgram: blockedRepeat)
+            retried = true
+        }
+        return retried ? Self.withoutDoubledScale(result.text) : result.text
+    }
+
+    /// The penalty can write the scale twice, as digits and as a word: "4,600,000,000 million"
+    /// for four billion six hundred million. A figure in the billions already has its scale.
+    nonisolated static func withoutDoubledScale(_ text: String) -> String {
+        text.replacing(/(\d{1,3}(?:,\d{3})*(?:,000){2}),? (?:million|billion|thousand)\b/) { match in
+            match.1.filter { $0 == "," }.count >= 3 ? match.1 : match.0
+        }
+    }
+
+    /// The decoder ran out of room, or wrote a number with three or more trailing groups of
+    /// zeros. Nano writes real trillions in words, so such a number is nearly always a short loop.
+    nonisolated static func isRunaway(_ text: String, cappedWindows: Int) -> Bool {
+        cappedWindows > 0 || text.contains(/(?:,000){3}/)
     }
 
     nonisolated static let model = PinnedModel(

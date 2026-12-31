@@ -35,6 +35,11 @@ final class MonitorHarness {
     func wait(ms: Int) async throws {
         try await Task.sleep(for: .milliseconds(ms))
     }
+
+    /// Waits for the activation itself: on a busy Mac the timer can fire after a fixed wait ends.
+    func waitForActivation() async throws {
+        for _ in 0..<600 where !events.contains(.activated) { try await wait(ms: 5) }
+    }
 }
 
 @MainActor
@@ -51,7 +56,7 @@ struct HotkeyMonitorTests {
         let h = MonitorHarness()
         h.press()
         #expect(h.events == [.pressed])
-        try await h.wait(ms: Self.hold)
+        try await h.waitForActivation()
         #expect(h.events == [.pressed, .activated])
         h.release()
         #expect(h.events == [.pressed, .activated, .released])
@@ -96,7 +101,7 @@ struct HotkeyMonitorTests {
     @Test func otherKeyDuringHoldIsAShortcut() async throws {
         let h = MonitorHarness()
         h.press()
-        try await h.wait(ms: Self.hold)
+        try await h.waitForActivation()
         #expect(h.keyDown(Self.letterC) == false, "the shortcut's key passes through")
         #expect(h.events == [.pressed, .activated, .cancelled])
         h.release()
@@ -106,7 +111,7 @@ struct HotkeyMonitorTests {
     @Test func escapeDuringHoldCancels() async throws {
         let h = MonitorHarness()
         h.press()
-        try await h.wait(ms: Self.hold)
+        try await h.waitForActivation()
         #expect(h.keyDown(Self.escape) == true)
         #expect(h.events == [.pressed, .activated, .cancelled])
     }
@@ -114,7 +119,7 @@ struct HotkeyMonitorTests {
     @Test func addingAModifierCancels() async throws {
         let h = MonitorHarness()
         h.press()
-        try await h.wait(ms: Self.hold)
+        try await h.waitForActivation()
         h.flags(Flags.leftControl | Flags.leftOption | Flags.leftCommand)
         #expect(h.events == [.pressed, .activated, .cancelled])
     }
@@ -140,7 +145,7 @@ struct HotkeyMonitorTests {
         #expect(h.events.isEmpty)
         h.flags(0)
         h.flags(Flags.rightCommand)
-        try await h.wait(ms: Self.hold)
+        try await h.waitForActivation()
         h.flags(0)
         #expect(h.events == [.pressed, .activated, .released])
     }
