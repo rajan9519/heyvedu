@@ -3,25 +3,29 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+# shellcheck source=scripts/release-common.sh
+source scripts/release-common.sh
 
 usage() {
   cat <<'EOF'
-Usage: ./scripts/release.sh [--unsigned] [--config PATH]
+Usage: ./scripts/release.sh [--unsigned | --publish] [--config PATH]
 
 Default: sign and notarize the app and DMG using Config/release.env.
 --unsigned: create an ad-hoc signed DMG for local testing, without credentials.
+--publish: also upload the finished release with scripts/publish.sh, making it live.
 --config: source a trusted shell configuration file instead of Config/release.env.
 Outputs: dist/HeyVedu-VERSION-arm64[-UNSIGNED].dmg and its SHA-256 checksum.
 Signed releases also write dist/updates/ (appcast.xml and the DMG) for the update server.
 EOF
 }
 
-fail() { echo "Error: $*" >&2; exit 1; }
 unsigned=false
+publish=false
 config=Config/release.env
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --unsigned) unsigned=true; shift ;;
+    --publish) publish=true; shift ;;
     --config)
       [[ $# -ge 2 ]] || fail "--config needs a path"
       config="$2"; shift 2 ;;
@@ -30,6 +34,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+if $unsigned && $publish; then fail "Unsigned builds cannot be published."; fi
 [[ "$(uname -s)" == Darwin ]] || fail "Run this script on macOS with full Xcode installed."
 if [[ -f "$config" ]]; then
   # shellcheck disable=SC1090
@@ -60,6 +65,7 @@ if ! $unsigned; then
   xcrun --find stapler >/dev/null
   # Check authentication before starting the expensive build.
   xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null
+  if $publish; then scripts/publish.sh --check --config "$config"; fi
 fi
 
 # .noindex keeps Spotlight from listing the staged app copies next to the installed one.
@@ -89,18 +95,6 @@ trap unregister_build_copies EXIT
 # DDNN compares as one number, later days and later builds of a day always sort higher. NN continues from the latest release in the
 # published appcast or in dist/updates (built but not yet uploaded), and restarts at 01 each day.
 appcast=dist/updates/appcast.xml
-feed_version() { sed -n 's:.*<sparkle\:version>\(.*\)</sparkle\:version>.*:\1:p' | head -1; }
-# Compares dotted versions numerically, part by part, as Sparkle does. Leading zeros are ignored.
-version_gt() {
-  local IFS=. i a b
-  read -ra a <<< "$1"
-  read -ra b <<< "$2"
-  for ((i = 0; i < ${#a[@]} || i < ${#b[@]}; i++)); do
-    (( 10#${a[i]:-0} > 10#${b[i]:-0} )) && return 0
-    (( 10#${a[i]:-0} < 10#${b[i]:-0} )) && return 1
-  done
-  return 1
-}
 feed_url="$(/usr/libexec/PlistBuddy -c 'Print :SUFeedURL' Config/Info.plist)"
 http_status="$(curl -sSL --max-time 30 -o "$work/remote-appcast.xml" -w '%{http_code}' "$feed_url")" \
   || http_status=000
@@ -339,10 +333,16 @@ EOF
   mkdir -p dist/updates
   cp "dist/$name" "dist/updates/$name"
   mv "$work/appcast.xml" "$appcast"
-  echo "Update feed: $PWD/dist/updates (upload $name first, then appcast.xml, to ${feed_url%/*}/)"
+  echo "Update feed: $PWD/dist/updates"
 fi
 if $unsigned; then
   echo "Local test build only: ad-hoc signed, not notarized, and not ready for public distribution."
 else
   echo "Developer ID signed, notarized, stapled, and verified."
+  if $publish; then
+    scripts/publish.sh --config "$config" \
+      || fail "The release is built but not fully published. Fix the problem above, then run: scripts/publish.sh"
+  else
+    echo "Not published yet. To make it live, run: scripts/publish.sh"
+  fi
 fi

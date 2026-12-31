@@ -84,6 +84,9 @@ lost, installed copies can no longer be updated and users must download a new DM
 ./scripts/release.sh
 ```
 
+To also upload the finished release and make it live, use `./scripts/release.sh --publish`
+(see [Publish the update](#publish-the-update)).
+
 The script:
 
 1. Checks the configuration and notarization authentication.
@@ -123,22 +126,43 @@ so it never reuses a number. Unsigned test builds fall back to `01`.
 ## Publish the update
 
 Installed apps read `https://app.heyvedu.com/updates/appcast.xml` (`SUFeedURL` in
-`Config/Info.plist`) and download the DMG from the same folder. Upload the contents of
-`dist/updates/` there, **the DMG first and `appcast.xml` last**, so no app sees the
-feed before its download exists:
+`Config/Info.plist`) and download the DMG from the same folder. Both files live under
+`updates/` in the Cloudflare R2 bucket `heyvedu`. After testing the DMG, upload it with:
 
 ```bash
-rsync -av dist/updates/HeyVedu-*.dmg SERVER:/var/www/app.heyvedu.com/updates/
-rsync -av dist/updates/appcast.xml SERVER:/var/www/app.heyvedu.com/updates/
+./scripts/publish.sh
 ```
 
-Keep the feed from being cached for long, for example in the `app.heyvedu.com` nginx server:
+Or build and upload in one step with `./scripts/release.sh --publish`, which checks access to
+the bucket before it starts building. **Installed apps update as soon as the upload finishes**,
+so use this only when you don't need to try the DMG first.
 
-```nginx
-location = /updates/appcast.xml {
-    add_header Cache-Control "no-cache";
-}
-```
+`publish.sh`:
+
+1. Checks the signatures of the feed and the DMG, and the DMG's notarization ticket.
+2. Stops if the live release has the same or a newer version, or if the bucket already has a
+   different DMG with this name.
+3. Uploads the DMG, then downloads it from `app.heyvedu.com` and compares it.
+4. Uploads `appcast.xml` last, with `Cache-Control: no-cache`, so no app sees the feed before
+   its download exists. Then it checks the public feed too.
+
+It is safe to run again after a failure, and it never deletes older DMGs. Use
+`./scripts/publish.sh --dry-run` to run the checks without uploading anything.
+
+One-time setup:
+
+1. In the Cloudflare dashboard, open **R2** and create an API token with **Object Read &
+   Write** permission for the `heyvedu` bucket only.
+2. Install the AWS CLI (`brew install awscli`) and store the token's access key ID and secret
+   in a profile. Leave the region and output format empty:
+
+   ```bash
+   aws configure --profile heyvedu-r2
+   ```
+
+3. Set `R2_ENDPOINT` in `Config/release.env` to the **S3 API** address shown in the bucket's
+   settings, and copy `R2_BUCKET` and `R2_PROFILE` from `Config/release.env.example`.
+4. Run `./scripts/publish.sh --check`.
 
 ## Website download link
 
