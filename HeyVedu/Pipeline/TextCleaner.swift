@@ -452,31 +452,88 @@ final class UnsupportedBackend: CleanupBackend {
 
 /// Splits transcripts too long for one request at sentence boundaries, so each chunk
 /// stays under `budget` tokens.
+///
+/// Chunks are cleaned without seeing each other, so a cut between "set it to fifteen" and
+/// "sorry, I meant fifty" would keep both. With `clean`, the model checks each cut: if it writes
+/// the few sentences around the cut differently together than apart, the cut moves back a
+/// sentence. `scripts/eval-split.py` measures this against the alternatives.
 nonisolated enum SentenceChunker {
-    static func chunks(of text: String, budget: Int, tokenCount: (String) async -> Int?) async -> [String] {
+    /// Sentences read on each side of a cut, and the most tokens they may have there. Longer
+    /// ones (unpunctuated speech) aren't checked: that would take as long as cleaning a chunk.
+    private static let sentencesPerSide = 2
+    private static let tokensPerSide = 100
+    /// Cuts checked before settling for the original one.
+    private static let maxCutsChecked = 4
+
+    static func chunks(
+        of text: String, budget: Int, tokenCount: (String) async -> Int?,
+        clean: (@MainActor (String) async -> String?)? = nil
+    ) async -> [String] {
         guard let total = await tokenCount(text), total > budget else { return [text] }
 
         let tokenizer = NLTokenizer(unit: .sentence)
         tokenizer.string = text
-        let sentences = tokenizer.tokens(for: text.startIndex..<text.endIndex).map { String(text[$0]) }
+        var pieces: [String] = []
+        for range in tokenizer.tokens(for: text.startIndex..<text.endIndex) {
+            pieces += await splitOversized(String(text[range]), budget: budget, tokenCount: tokenCount)
+        }
 
         var chunks: [String] = []
-        var current = ""
-        for sentence in sentences {
-            for piece in await splitOversized(sentence, budget: budget, tokenCount: tokenCount) {
-                let candidate = current.isEmpty ? piece : current + " " + piece
-                // Token counts aren't additive across sentence boundaries.
-                if !current.isEmpty, await count(candidate, tokenCount: tokenCount) > budget {
-                    chunks.append(current)
-                    current = piece
-                } else {
-                    current = candidate
-                }
+        var start = 0
+        while start < pieces.count {
+            var end = start + 1
+            // Token counts aren't additive across sentence boundaries.
+            while end < pieces.count,
+                  await count(pieces[start...end].joined(separator: " "), tokenCount: tokenCount) <= budget {
+                end += 1
             }
+            if end < pieces.count, let clean {
+                end = await safeCut(in: pieces, from: start, to: end, tokenCount: tokenCount, clean: clean)
+            }
+            chunks.append(pieces[start..<end].joined(separator: " "))
+            start = end
         }
-        if !current.isEmpty { chunks.append(current) }
         DebugTrace.write("cleanup: split \(total) tokens into \(chunks.count) chunks")
         return chunks
+    }
+
+    /// The last cut at or before `end` that doesn't change what the model writes, or `end` if
+    /// none of the nearest ones is.
+    private static func safeCut(
+        in pieces: [String], from start: Int, to end: Int,
+        tokenCount: (String) async -> Int?, clean: @MainActor (String) async -> String?
+    ) async -> Int {
+        for cut in (max(start + 1, end - maxCutsChecked + 1)...end).reversed() {
+            let before = await neighbors(pieces[start..<cut].reversed(), tokenCount: tokenCount)
+            let after = await neighbors(Array(pieces[cut...].prefix(sentencesPerSide)), tokenCount: tokenCount)
+            let left = before.reversed().joined(separator: " "), right = after.joined(separator: " ")
+            // Too long to check, or the model failed: nothing says the cut is bad.
+            guard !left.isEmpty, !right.isEmpty,
+                  let together = await clean(left + " " + right),
+                  let cleanLeft = await clean(left), let cleanRight = await clean(right)
+            else { return cut }
+            if words(together) == words(cleanLeft + " " + cleanRight) {
+                if cut < end { DebugTrace.write("cleanup: moved a cut back \(end - cut) sentences") }
+                return cut
+            }
+        }
+        DebugTrace.write("cleanup: no safe cut nearby")
+        return end
+    }
+
+    /// The sentences nearest a cut, nearest first, that fit in `tokensPerSide`.
+    private static func neighbors(_ pieces: [String], tokenCount: (String) async -> Int?) async -> [String] {
+        var kept: [String] = []
+        for piece in pieces.prefix(sentencesPerSide) {
+            guard await count((kept + [piece]).joined(separator: " "), tokenCount: tokenCount) <= tokensPerSide else { break }
+            kept.append(piece)
+        }
+        return kept
+    }
+
+    /// Case, punctuation and layout may differ around a cut without anything being lost.
+    private static func words(_ text: String) -> [Substring] {
+        text.lowercased().split { !$0.isLetter && !$0.isNumber }
     }
 
     /// ASR often has no punctuation. Split oversized sentences at whitespace, and

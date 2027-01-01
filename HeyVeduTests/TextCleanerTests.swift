@@ -145,6 +145,63 @@ struct SentenceChunkerTests {
         #expect(chunks.allSatisfy { $0.split(separator: " ").count <= 3 })
         #expect(chunks.joined(separator: " ") == text)
     }
+
+    /// Stands in for the model: a correction replaces the sentence before it, when both are there.
+    private static func applyingCorrection(_ text: String) -> String {
+        text.replacing("Set it to fifteen. Make that fifty.", with: "Set it to fifty.")
+    }
+
+    @Test func keepsACorrectionWithItsSentence() async {
+        let text = "One two three. Set it to fifteen. Make that fifty. Seven eight nine."
+        let current = await SentenceChunker.chunks(of: text, budget: 7, tokenCount: Self.wordCount)
+        #expect(current == ["One two three. Set it to fifteen.", "Make that fifty. Seven eight nine."])
+        let checked = await SentenceChunker.chunks(of: text, budget: 7, tokenCount: Self.wordCount) {
+            Self.applyingCorrection($0)
+        }
+        #expect(checked == ["One two three.", "Set it to fifteen. Make that fifty.", "Seven eight nine."])
+    }
+
+    @Test func aSafeCutStaysWhereItWas() async {
+        let text = "One two three. Four five six. Seven eight nine."
+        // Casing and punctuation differ, the words don't.
+        let chunks = await SentenceChunker.chunks(of: text, budget: 6, tokenCount: Self.wordCount) {
+            $0.contains("Seven") && $0.contains("Six") ? $0 : $0.uppercased().replacing(".", with: "!")
+        }
+        #expect(chunks == ["One two three. Four five six.", "Seven eight nine."])
+    }
+
+    @Test func keepsTheCutWhenNoneIsSafeOrTheModelFails() async {
+        let text = "One two three. Four five six. Seven eight nine."
+        let expected = ["One two three. Four five six.", "Seven eight nine."]
+        var calls = 0
+        let neverSafe = await SentenceChunker.chunks(of: text, budget: 6, tokenCount: Self.wordCount) { _ in
+            calls += 1
+            return "different \(calls)"
+        }
+        #expect(neverSafe == expected)
+        let failing = await SentenceChunker.chunks(of: text, budget: 6, tokenCount: Self.wordCount) { _ in nil }
+        #expect(failing == expected)
+    }
+
+    @Test func textThatFitsIsNeverChecked() async {
+        var calls = 0
+        _ = await SentenceChunker.chunks(of: "One two. Three four.", budget: 4, tokenCount: Self.wordCount) {
+            calls += 1
+            return $0
+        }
+        #expect(calls == 0)
+    }
+
+    @Test func longUnpunctuatedSpeechIsNotChecked() async {
+        var calls = 0
+        let text = Array(repeating: "word", count: 1000).joined(separator: " ")
+        let chunks = await SentenceChunker.chunks(of: text, budget: 400, tokenCount: Self.wordCount) {
+            calls += 1
+            return $0
+        }
+        #expect(calls == 0)
+        #expect(chunks.joined(separator: " ") == text)
+    }
 }
 
 struct CleanupEngineTests {

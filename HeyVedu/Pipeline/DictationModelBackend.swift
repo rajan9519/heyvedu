@@ -230,6 +230,8 @@ final class DictationModelBackend: CleanupBackend {
         await SentenceChunker.chunks(of: transcript, budget: Self.chunkTokenBudget) { [container] text in
             guard let container else { return nil }
             return await container.encode(text).count
+        } clean: { text in
+            try? await self.clean(SpokenAmounts.joined(text), instructions: instructions, context: .plain)
         }
     }
 
