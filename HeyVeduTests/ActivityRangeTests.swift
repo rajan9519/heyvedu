@@ -38,8 +38,19 @@ struct ActivityRangeTests {
         #expect(past.first == date(2026, 1, 1))
         #expect(past.last == date(2026, 12, 31))
         let current = try #require(ActivityRange(year: 2027, now: date(2027, 1, 2), calendar: Self.calendar))
-        #expect(current.weeks(calendar: Self.calendar).joined().compactMap { $0 } == [date(2027, 1, 1), date(2027, 1, 2)])
+        #expect(current.weeks(calendar: Self.calendar).joined().compactMap { $0 }.count == 365)
+        #expect(current.last == date(2027, 12, 31))
         #expect(ActivityRange(year: 2028, now: date(2027, 1, 2), calendar: Self.calendar) == nil)
+    }
+
+    @Test func todaysColumnIsFound() throws {
+        let calendar = Self.calendar
+        let now = date(2027, 7, 14)
+        for year in [nil, 2026, 2027] as [Int?] {
+            let range = try #require(ActivityRange(year: year, now: now, calendar: calendar))
+            let column = range.column(of: now.addingTimeInterval(3600), calendar: calendar)
+            #expect(year == 2027 ? range.weeks(calendar: calendar)[column].contains(now) : column == range.weekCount - 1)
+        }
     }
 
     @Test func monthNamesNeverOverlap() throws {

@@ -424,7 +424,7 @@ private struct ActivityCard: View {
     }
 
     /// A full year fills the available width, within limits; below the minimum the calendar
-    /// scrolls. A year that has just begun gets the same cells, so the card keeps its height.
+    /// scrolls. Every period gets cells of the same size, so the card keeps its height.
     private var cell: CGFloat {
         let weeks = CGFloat(max(53, ActivityRange(year: year)?.weekCount ?? 0))
         guard width > 0 else { return minCell }
@@ -433,8 +433,8 @@ private struct ActivityCard: View {
 
     /// Waits a turn of the run loop so the scroll view knows its content size first.
     private func scrollToToday(_ proxy: ScrollViewProxy) {
-        let last = columns.count - 1
-        DispatchQueue.main.async { proxy.scrollTo(last, anchor: .trailing) }
+        guard let column = ActivityRange(year: year)?.column(of: .now) else { return }
+        DispatchQueue.main.async { proxy.scrollTo(column, anchor: .trailing) }
     }
 
     /// Every year from the first dictation to now, newest first.
@@ -508,7 +508,8 @@ private struct ActivityCard: View {
                 .fill(words == 0 ? AnyShapeStyle(.quaternary) : AnyShapeStyle(Self.levels[level(words, busiest: busiest)]))
                 .frame(width: cell, height: cell)
                 .onHover { inside in
-                    if inside { hovered = date } else if hovered == date { hovered = nil }
+                    // Coming days have nothing to tell.
+                    if inside, date <= .now { hovered = date } else if hovered == date { hovered = nil }
                 }
                 .anchorPreference(key: HoveredCellKey.self, value: .bounds) { hovered == date ? $0 : nil }
         } else {

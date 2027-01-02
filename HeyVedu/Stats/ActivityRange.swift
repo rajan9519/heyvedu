@@ -9,7 +9,7 @@ struct ActivityRange: Equatable {
     let weekCount: Int
 
     /// With no `year`, this week and the 52 before it, so the calendar is full on any date.
-    /// A `year` runs from 1 January to 31 December, or today; nil if it hasn't started.
+    /// A `year` is shown whole, its coming days empty, as on GitHub; nil if it hasn't started.
     init?(year: Int?, now: Date = .now, calendar: Calendar = .current) {
         let today = calendar.startOfDay(for: now)
         func weekStart(_ date: Date) -> Date { calendar.dateInterval(of: .weekOfYear, for: date)?.start ?? date }
@@ -19,7 +19,7 @@ struct ActivityRange: Equatable {
                   let lastOfYear = calendar.date(byAdding: .day, value: -1, to: nextYear),
                   first <= today else { return nil }
             self.first = first
-            last = min(today, lastOfYear)
+            last = lastOfYear
         } else {
             guard let first = calendar.date(byAdding: .day, value: -52 * 7, to: weekStart(today)) else { return nil }
             self.first = first
@@ -38,6 +38,11 @@ struct ActivityRange: Equatable {
                 return date
             }
         }
+    }
+
+    /// The column holding `date`, or the last one if it's later.
+    func column(of date: Date, calendar: Calendar = .current) -> Int {
+        min(weekCount - 1, max(0, (calendar.dateComponents([.day], from: firstWeek, to: date).day ?? 0) / 7))
     }
 
     /// The columns where a month starts. Skips one too close to the next, or to the end, for
