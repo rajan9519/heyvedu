@@ -162,14 +162,17 @@ nonisolated enum SpokenAmounts {
 
     // MARK: After cleanup
 
-    /// Units said together, largest first.
-    private static let unitFamilies: [[String]] = [
-        ["year", "month", "week", "day", "hour", "minute", "second"],
-        ["terabyte", "gigabyte", "megabyte", "kilobyte"], ["tb", "gb", "mb", "kb"],
-        ["tonne", "kilo", "gram"], ["ton", "kilogram", "gram"], ["kg", "g"], ["stone", "pound", "ounce"],
-        ["kilometre", "metre", "centimetre", "millimetre"], ["kilometer", "meter", "centimeter", "millimeter"],
-        ["km", "m", "cm", "mm"], ["mile", "yard", "foot", "inch"], ["mile", "yard", "feet", "inche"],
-        ["litre", "millilitre"], ["liter", "milliliter"],
+    /// Units said together, largest first, each with every way it is written (singular).
+    private static let unitFamilies: [[[String]]] = [
+        [["year", "yr", "y"], ["month", "mo"], ["week", "wk", "w"], ["day", "d"], ["hour", "hr", "h"],
+         ["minute", "min", "m"], ["second", "sec", "s"]],
+        [["terabyte", "tb"], ["gigabyte", "gig", "gb"], ["megabyte", "meg", "mb"], ["kilobyte", "kb"]],
+        [["tonne", "ton", "t"], ["kilogram", "kilogramme", "kilo", "kg"], ["gram", "gramme", "g"]],
+        [["stone", "st"], ["pound", "lb"], ["ounce", "oz"]],
+        [["kilometre", "kilometer", "km"], ["metre", "meter", "m"], ["centimetre", "centimeter", "cm"],
+         ["millimetre", "millimeter", "mm"]],
+        [["mile", "mi"], ["yard", "yd"], ["foot", "feet", "ft"], ["inch", "inche", "in"]],
+        [["litre", "liter", "l"], ["millilitre", "milliliter", "ml"]],
     ]
 
     static func restoringParts(from said: String, in cleaned: String) -> String {
@@ -178,19 +181,45 @@ nonisolated enum SpokenAmounts {
             let (_, first, firstUnit, _, second, secondUnit) = match.output
             // The end of a longer number, such as "1.5 days" or "1,200 days".
             if let before = said[..<match.range.lowerBound].last, ".,:/-".contains(before) { continue }
-            let large = singular(firstUnit), smaller = singular(secondUnit)
-            guard unitFamilies.contains(where: { family in
-                guard let a = family.firstIndex(of: large), let b = family.firstIndex(of: smaller) else { return false }
-                return a < b
-            }) else { continue }
+            let units = unitFamilies.lazy.compactMap { family -> (large: [String], smaller: [String])? in
+                guard let a = family.firstIndex(where: { $0.contains(singular(firstUnit)) }),
+                      let b = family.firstIndex(where: { $0.contains(singular(secondUnit)) }), a < b else { return nil }
+                return (family[a], family[b])
+            }.first
+            guard let (large, smaller) = units else { continue }
+            // In any spelling: cleanup may write "2 m 5 cm" as "2 meters 5 cm".
             let hasLarge = mentions(large, in: result), hasSmaller = mentions(smaller, in: result)
-            if !hasLarge, let place = result.firstRange(of: "\(second) \(secondUnit)") {
+            // The part that is left was also said on its own: a correction ("1 hour 30 minutes. No,
+            // 30 minutes."), or another amount that this one can't be told from.
+            let others = [said[..<match.range.lowerBound], said[match.range.upperBound...]]
+            func isSaidAgain(_ number: Substring, _ unit: [String]) -> Bool {
+                let spellings = [String(number)] + small.filter { $0.value == Int(number) }.map(\.key)
+                return spellings.contains { spelling in
+                    unit.flatMap { [$0, $0 + "s"] }.contains { unit in
+                        others.contains { place(of: "\(spelling) \(unit)", in: $0.lowercased()) != nil }
+                    }
+                }
+            }
+            if !hasLarge, !isSaidAgain(second, smaller), let place = place(of: "\(second) \(secondUnit)", in: result) {
                 result.insert(contentsOf: "\(first) \(firstUnit) ", at: place.lowerBound)
-            } else if !hasSmaller, let place = result.firstRange(of: "\(first) \(firstUnit)") {
+            } else if !hasSmaller, !isSaidAgain(first, large), let place = place(of: "\(first) \(firstUnit)", in: result) {
                 result.insert(contentsOf: " \(second) \(secondUnit)", at: place.upperBound)
             }
         }
         return result
+    }
+
+    /// Where an amount stands on its own, not as the end of a longer number ("65 seconds", "5.5
+    /// years") or the start of a longer unit ("5 mm").
+    private static func place(of amount: String, in text: String) -> Range<String.Index>? {
+        text.ranges(of: amount).first { range in
+            let before = text[..<range.lowerBound]
+            if let last = before.last {
+                if last.isLetter || last.isNumber { return false }
+                if ".,:/-".contains(last), before.dropLast().last?.isNumber == true { return false }
+            }
+            return text[range.upperBound...].first?.isLetter != true
+        }
     }
 
     private static func singular(_ unit: Substring) -> String {
@@ -198,7 +227,12 @@ nonisolated enum SpokenAmounts {
         return unit.count > 2 && unit.hasSuffix("s") ? String(unit.dropLast()) : unit
     }
 
-    private static func mentions(_ unit: String, in text: String) -> Bool {
-        text.split { !$0.isLetter }.contains { singular($0) == unit }
+    private static func mentions(_ unit: [String], in text: String) -> Bool {
+        // Apostrophes stay in the word, so "I'm" is not metres.
+        text.matches(of: /(\d\s*)?([A-Za-z'’]+)/).contains { match in
+            let word = singular(match.output.2)
+            // "in" is only inches after a number.
+            return unit.contains(word) && (word != "in" || match.output.1 != nil)
+        }
     }
 }

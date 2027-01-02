@@ -9,7 +9,8 @@ import Foundation
 ///
 /// `TextCleaner` cleans again with `reworded` only when `isMissing` finds a loss, so every other
 /// dictation comes out as before. If a choice is lost again, its sentence stays as it was heard
-/// (`keepingChoices`) and only the rest is cleaned. Anything that sounds like a self-correction is left alone.
+/// (`keepingChoices`) and only the rest is cleaned. Anything that sounds like a self-correction is left
+/// alone; for a choice, whose corrections take any form ("Make it six."), `TextCleaner` asks the model.
 nonisolated enum LostWords {
     /// The transcript in a form cleanup keeps, or nil when it has neither pattern.
     static func reworded(_ said: String) -> String? {
@@ -34,15 +35,24 @@ nonisolated enum LostWords {
 
     /// Whether cleanup dropped a contrast or a choice that `reworded` can protect.
     static func isMissing(from cleaned: String, said: String) -> Bool {
+        isContrastMissing(from: cleaned, said: said) || !missingChoices(from: cleaned, said: said).isEmpty
+    }
+
+    static func isContrastMissing(from cleaned: String, said: String) -> Bool {
+        let tokens = self.tokens(in: said)
+        return !contrasts(in: tokens).isEmpty && negations(in: self.tokens(in: cleaned)) < negations(in: tokens)
+    }
+
+    /// Where in `said` the choices that cleanup dropped or changed are.
+    static func missingChoices(from cleaned: String, said: String) -> [String.Index] {
         let tokens = self.tokens(in: said), written = self.tokens(in: cleaned)
-        if !contrasts(in: tokens).isEmpty, negations(in: written) < negations(in: tokens) { return true }
         let figures = Set(written.map { $0.word.filter(\.isNumber) })
-        return choices(in: tokens).contains { choice in
+        return choices(in: tokens).filter { choice in
             let kept = written.indices.dropLast(2).contains { index in
                 written[index + 1].word == "or" && value(written[index]) == choice.first && value(written[index + 2]) == choice.second
             }
             return !kept || choice.labels.contains { !figures.contains($0.figures) }
-        }
+        }.map { tokens[$0.index].range.lowerBound }
     }
 
     /// The reworded transcript cut around the sentences that offer a choice, which should be kept

@@ -11,18 +11,29 @@ import Foundation
 /// - the new word is spelled very differently and isn't a dictionary term sent with the text,
 ///   or it repeats a name said elsewhere ("He said Tuesday but he meant Thursday" → "He said
 ///   Thursday but he meant Thursday").
+///
+/// A swap can also be the speaker's own ("Push it to Heroku. Sorry, I meant Netlify."), which these
+/// words alone don't show. `TextCleaner` asks the model about each one before putting a name back.
 nonisolated enum NameGuard {
     /// Share of letters that must differ before a new word counts as another name.
     private static let differentName = 0.5
 
-    static func restoringNames(from transcript: String, in cleaned: String, vocabulary: [String] = []) -> String {
+    struct Swap {
+        /// The name as said: a slice of the transcript.
+        let name: Substring
+        /// The word in the cleaned text that took its place.
+        let range: Range<String.Index>
+    }
+
+    /// Names that cleanup swapped for others, in the order they were written.
+    static func swaps(from transcript: String, in cleaned: String, vocabulary: [String] = []) -> [Swap] {
         let said = words(in: transcript), written = words(in: cleaned)
-        guard !said.isEmpty, !written.isEmpty else { return cleaned }
+        guard !said.isEmpty, !written.isEmpty else { return [] }
         let terms = Set(vocabulary.flatMap { words(in: $0).map(\.key) })
         let saidCounts = Dictionary(grouping: said, by: \.key).mapValues(\.count)
         var writtenCounts = Dictionary(grouping: written, by: \.key).mapValues(\.count)
 
-        var restored: [(range: Range<String.Index>, name: Substring)] = []
+        var swaps: [Swap] = []
         for (from, to) in replacements(said.map(\.key), written.map(\.key)) {
             let name = said[from], new = written[to]
             guard name.isNameMidSentence, name.key.count > 2, !name.hasDigits, !new.hasDigits, !terms.contains(new.key),
@@ -32,15 +43,20 @@ nonisolated enum NameGuard {
                       distance(name.key, new.key) > differentName else { continue }
             }
             writtenCounts[new.key, default: 0] -= 1
-            restored.append((new.range, name.text))
+            swaps.append(Swap(name: name.text, range: new.range))
         }
+        return swaps
+    }
+
+    /// `swaps` must be in the order `swaps(from:in:vocabulary:)` gave them.
+    static func undoing(_ swaps: [Swap], in cleaned: String) -> String {
         var result = cleaned
-        for (range, name) in restored.reversed() { result.replaceSubrange(range, with: name) }
+        for swap in swaps.reversed() { result.replaceSubrange(swap.range, with: swap.name) }
         return result
     }
 
     private struct Word {
-        /// The word without the punctuation around it.
+        /// The word without the punctuation around it or a possessive ending: "Jane's" is the name Jane.
         let text: Substring
         let range: Range<String.Index>
         /// Lowercase letters and digits only.
@@ -55,9 +71,10 @@ nonisolated enum NameGuard {
         for token in text.split(whereSeparator: \.isWhitespace) {
             guard let first = token.firstIndex(where: { $0.isLetter || $0.isNumber }),
                   let last = token.lastIndex(where: { $0.isLetter || $0.isNumber }) else { continue }
-            let word = token[first...last]
+            var word = token[first...last]
+            if word.count > 2, ["'s", "’s"].contains(word.suffix(2).lowercased()) { word = word.dropLast(2) }
             words.append(Word(
-                text: word, range: first..<token.index(after: last),
+                text: word, range: word.startIndex..<word.endIndex,
                 key: word.lowercased().filter { $0.isLetter || $0.isNumber },
                 isNameMidSentence: !startsSentence && word.first?.isUppercase == true))
             startsSentence = token[last...].contains { ".?!:".contains($0) }

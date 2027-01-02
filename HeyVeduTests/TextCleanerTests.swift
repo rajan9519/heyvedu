@@ -113,6 +113,50 @@ struct TextCleanerTests {
         #expect(result.text == "Hi Olga,\n\nCan you send the logs?\n\nAnd the report.\n\nThanks,\nRajan")
     }
 
+    /// Said, what the model writes for it, and what it writes for the sentence in question alone.
+    @Test(arguments: [
+        ("Push it to Heroku tonight. Sorry, I meant Netlefy.", "Push it to Netlify tonight.",
+         "Push it to Heroku tonight.", "Push it to Heroku tonight."),
+        ("Put it on the Monday list and the Monday calendar. I meant Tuesday.", "Put it on the Tuesday list and the Tuesday calendar.",
+         "Put it on the Monday list and the Monday calendar.", "Put it on the Monday list and the Monday calendar."),
+        ("Bring three or five chairs. Make it six.", "Bring six chairs.",
+         "Bring three or five chairs.", "Bring 3 or 5 chairs."),
+    ])
+    func theSpeakersOwnChangesStay(said: String, written: String, sentence: String, alone: String) async {
+        let backend = FakeBackend()
+        backend.outputs = [said: written, sentence: alone]
+        let result = await cleaner(backend).clean(said)
+        #expect(result.text == written)
+        #expect(backend.cleanedChunks.allSatisfy { $0 == said || $0 == sentence })
+    }
+
+    @Test func aNameTheModelSwapsOnItsOwnIsPutBack() async {
+        let backend = FakeBackend()
+        backend.outputs["Um, so. Deploy it to Warsal tonight."] = "Deploy it to AWS tonight."
+        backend.outputs["Deploy it to Warsal tonight."] = "Deploy it to AWS tonight."
+        #expect(await cleaner(backend).clean("Um, so. Deploy it to Warsal tonight.").text == "Deploy it to Warsal tonight.")
+        // The model can't be asked: put it back, as the safer guess.
+        backend.outputs["Deploy it to Warsal tonight."] = nil
+        #expect(await cleaner(backend).clean("Um, so. Deploy it to Warsal tonight.").text == "Deploy it to Warsal tonight.")
+    }
+
+    @Test func onlyTheModelsOwnSwapIsPutBack() async {
+        let backend = FakeBackend()
+        let said = "Deploy it to Warsal tonight. Then ask Peter about it. I mean Elena."
+        backend.outputs[said] = "Deploy it to AWS tonight. Then ask Helena about it."
+        backend.outputs["Deploy it to Warsal tonight."] = "Deploy it to AWS tonight."
+        backend.outputs["Then ask Peter about it."] = "Then ask Peter about it."
+        #expect(await cleaner(backend).clean(said).text == "Deploy it to Warsal tonight. Then ask Helena about it.")
+    }
+
+    @Test func aLostChoiceIsAskedForAgain() async {
+        let backend = FakeBackend()
+        backend.outputs["Page four or five has the chart. Um."] = "Page 405 has the chart."
+        backend.outputs["Page four or five has the chart."] = "Page 405 has the chart."
+        backend.outputs["Page 4 or 5 has the chart. Um."] = "Page 4 or 5 has the chart."
+        #expect(await cleaner(backend).clean("Page four or five has the chart. Um.").text == "Page 4 or 5 has the chart.")
+    }
+
     @Test func plainAndChatChunksAreJoinedWithSpaces() {
         let pieces = ["Hi Mei,\nfirst.", "Second.", "Third."]
         #expect(TextCleaner.join(pieces, context: .plain) == "Hi Mei,\nfirst. Second. Third.")

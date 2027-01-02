@@ -37,6 +37,11 @@ struct SpokenAmountsTests {
         ("Order 2 weeks 3 days please.", "Order 3 days, please.", "Order 2 weeks 3 days, please."),
         ("Add 2 kilos 300 grams of rice.", "Add 300 grams of rice.", "Add 2 kilos 300 grams of rice."),
         ("It came to 2 gigabytes 500 megabytes.", "It came to 2 gigabytes.", "It came to 2 gigabytes 500 megabytes."),
+        ("It is 2 m 5 cm wide.", "It is 5 cm wide.", "It is 2 m 5 cm wide."),
+        ("Add 2 kg 300 grams of rice.", "Add 300 grams of rice.", "Add 2 kg 300 grams of rice."),
+        // Neither "I'm" nor "in" is a unit.
+        ("I'm sure it is 2 m 5 cm.", "I'm sure it is 5 cm.", "I'm sure it is 2 m 5 cm."),
+        ("Cut 6 feet 2 inches in oak.", "Cut 6 feet in oak.", "Cut 6 feet 2 inches in oak."),
     ])
     func missingPartsAreRestored(said: String, cleaned: String, expected: String) {
         #expect(SpokenAmounts.restoringParts(from: said, in: cleaned) == expected)
@@ -48,8 +53,57 @@ struct SpokenAmountsTests {
         ("Bake 1 hour 15 minutes.", "Bake for one hour and 15 minutes."),
         ("It weighs 7 pounds 6 ounces.", "It weighs 7 pounds, 6 ounces."),
         ("Room 4 people 5 chairs.", "Room 5 chairs."),
+        // Corrected by the speaker.
+        ("Set it for 1 hour 30 minutes. No, 30 minutes.", "Set it for 30 minutes."),
+        ("Set it for 1 hour 30 minutes. No, thirty minutes.", "Set it for 30 minutes."),
+        ("Add 2 kilos 300 grams. Actually, just 2 kilos.", "Add 2 kilos."),
+        // No telling which one lost its weeks.
+        ("One took 3 days, the other 2 weeks 3 days.", "One took 3 days, the other 3 days."),
+        // Part of another number or unit.
+        ("Wait 1 minute 5 seconds.", "Wait 65 seconds."),
+        ("I was there 5 years 6 months.", "I was there 5.5 years."),
+        ("Walk 1 km 5 m.", "Walk 1,005 m."),
+        ("Move it 2 km 5 m.", "Move it 5 mm."),
+        // Corrected in another spelling.
+        ("Set it for 1 hour 30 minutes. No, 30 min.", "Set it for 30 minutes."),
     ])
     func otherMeasurementsAreLeftAlone(said: String, cleaned: String) {
         #expect(SpokenAmounts.restoringParts(from: said, in: cleaned) == cleaned)
+    }
+
+    /// Whatever the amounts are, an exact conversion to the smaller unit must come back unchanged.
+    @Test(arguments: [("minute", "second", 60), ("hour", "minute", 60), ("day", "hour", 24), ("year", "month", 12), ("metre", "centimetre", 100)])
+    func convertedAmountsAreLeftAlone(large: String, smaller: String, size: Int) {
+        for first in 1...9 {
+            for second in 1..<size {
+                let said = "It was \(first) \(large)s \(second) \(smaller)s."
+                let cleaned = "It was \(first * size + second) \(smaller)s."
+                #expect(SpokenAmounts.restoringParts(from: said, in: cleaned) == cleaned)
+            }
+        }
+    }
+
+    /// However cleanup spells the units, nothing is missing when both amounts are there.
+    @Test(arguments: [
+        ("m meters metres", "cm centimeters centimetres"),
+        ("kg kilos kilograms", "g grams"),
+        ("hours hr hrs h", "minutes min mins m"),
+        ("feet ft", "inches in"),
+        ("pounds lb lbs", "ounces oz"),
+        ("litres liters l", "millilitres milliliters ml"),
+        ("gigabytes gigs GB", "megabytes megs MB"),
+    ])
+    func respelledUnitsAreLeftAlone(large: String, smaller: String) {
+        var spellings: [(String, String)] = []
+        for a in large.split(separator: " ") {
+            for b in smaller.split(separator: " ") { spellings.append((String(a), String(b))) }
+        }
+        for (a, b) in spellings {
+            for (c, d) in spellings {
+                for cleaned in ["It is 2 \(c) 5 \(d).", "It is 2\(c) and 5\(d)."] {
+                    #expect(SpokenAmounts.restoringParts(from: "It is 2 \(a) 5 \(b).", in: cleaned) == cleaned)
+                }
+            }
+        }
     }
 }

@@ -12,7 +12,8 @@ import os
 ///
 /// There is no timeout: slow responses are awaited. The engine's output is used as is, except
 /// that `NameGuard` puts back names it swapped for others, `SpokenAmounts` protects amounts said
-/// in two parts and `LostWords` asks again when a contrast or choice went missing; only when an engine cannot produce text (unavailable, refusal, error)
+/// in two parts and `LostWords` asks again when a contrast or choice went missing. Each first makes
+/// sure the speaker didn't change it themselves ("…at John's. Sorry, Jane's."). Only when an engine cannot produce text (unavailable, refusal, error)
 /// is the raw transcript used, so a dictation is never lost.
 @Observable
 final class TextCleaner {
@@ -269,11 +270,12 @@ final class TextCleaner {
                 chunkContext.vocab = vocabulary.terms(for: chunk)
                 var output = try await backend.clean(
                     SpokenAmounts.joined(chunk), instructions: instructions, context: chunkContext)
-                if LostWords.isMissing(from: output, said: chunk), let reworded = LostWords.reworded(chunk) {
+                if await isLost(from: output, said: chunk, instructions: instructions, context: chunkContext),
+                   let reworded = LostWords.reworded(chunk) {
                     output = await recover(reworded, said: chunk, instructions: instructions, context: chunkContext) ?? output
                 }
-                let cleaned = SpokenAmounts.restoringParts(
-                    from: chunk, in: NameGuard.restoringNames(from: chunk, in: output, vocabulary: chunkContext.vocab))
+                output = await restoringNames(from: chunk, in: output, instructions: instructions, context: chunkContext)
+                let cleaned = SpokenAmounts.restoringParts(from: chunk, in: output)
                 // Empty is valid: filler-only speech ("um") has no written form.
                 if !cleaned.isEmpty { outputs.append(cleaned) }
             } catch {
@@ -285,6 +287,47 @@ final class TextCleaner {
             text: Self.join(outputs.filter { !$0.isEmpty }, context: context),
             fallbackReason: fallbackReason
         )
+    }
+
+    /// Whether cleanup, not the speaker, dropped a contrast or a choice.
+    private func isLost(
+        from output: String, said: String, instructions: String, context: CleanupContext
+    ) async -> Bool {
+        if LostWords.isContrastMissing(from: output, said: said) { return true }
+        for place in LostWords.missingChoices(from: output, said: said)
+        where await !isSpeakersChange(at: place, said: said, output: output, instructions: instructions, context: context, {
+            LostWords.missingChoices(from: $1, said: $0).isEmpty
+        }) { return true }
+        return false
+    }
+
+    /// Puts back the names that cleanup, not the speaker, swapped for others.
+    private func restoringNames(
+        from said: String, in output: String, instructions: String, context: CleanupContext
+    ) async -> String {
+        var mistakes: [NameGuard.Swap] = []
+        for swap in NameGuard.swaps(from: said, in: output, vocabulary: context.vocab)
+        where await !isSpeakersChange(at: swap.name.startIndex, said: said, output: output, instructions: instructions, context: context, {
+            !NameGuard.swaps(from: $0, in: $1, vocabulary: context.vocab).contains { $0.name == swap.name }
+        }) { mistakes.append(swap) }
+        return NameGuard.undoing(mistakes, in: output)
+    }
+
+    /// Whether something said at `place` is gone because the speaker corrected it, in any words:
+    /// "Meet at John's. Sorry, Jane's.", "Bring three or five. Make it six." A correction leaves
+    /// fewer sentences than were said, and without it the sentence comes out whole (`isKept`, given
+    /// the sentence and what the model writes for it alone). Otherwise the model lost it.
+    private func isSpeakersChange(
+        at place: String.Index, said: String, output: String, instructions: String, context: CleanupContext,
+        _ isKept: (String, String) -> Bool
+    ) async -> Bool {
+        let sentences = SentenceChunker.sentences(in: said)
+        guard SentenceChunker.sentences(in: output).count < sentences.count,
+              let range = sentences.first(where: { $0.contains(place) }) else { return false }
+        let sentence = said[range].trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let alone = try? await backend.clean(
+            SpokenAmounts.joined(sentence), instructions: instructions, context: context) else { return false }
+        return isKept(sentence, alone)
     }
 
     /// Cleans again after a loss: first the whole reworded chunk, then all but the sentences cleanup
@@ -471,10 +514,8 @@ nonisolated enum SentenceChunker {
     ) async -> [String] {
         guard let total = await tokenCount(text), total > budget else { return [text] }
 
-        let tokenizer = NLTokenizer(unit: .sentence)
-        tokenizer.string = text
         var pieces: [String] = []
-        for range in tokenizer.tokens(for: text.startIndex..<text.endIndex) {
+        for range in sentences(in: text) {
             pieces += await splitOversized(String(text[range]), budget: budget, tokenCount: tokenCount)
         }
 
@@ -495,6 +536,12 @@ nonisolated enum SentenceChunker {
         }
         DebugTrace.write("cleanup: split \(total) tokens into \(chunks.count) chunks")
         return chunks
+    }
+
+    static func sentences(in text: String) -> [Range<String.Index>] {
+        let tokenizer = NLTokenizer(unit: .sentence)
+        tokenizer.string = text
+        return tokenizer.tokens(for: text.startIndex..<text.endIndex)
     }
 
     /// The last cut at or before `end` that doesn't change what the model writes, or `end` if

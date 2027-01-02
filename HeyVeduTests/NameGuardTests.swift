@@ -3,7 +3,8 @@ import Testing
 
 struct NameGuardTests {
     private func check(_ said: String, _ cleaned: String, _ expected: String, vocabulary: [String] = []) {
-        #expect(NameGuard.restoringNames(from: said, in: cleaned, vocabulary: vocabulary) == expected)
+        let swaps = NameGuard.swaps(from: said, in: cleaned, vocabulary: vocabulary)
+        #expect(NameGuard.undoing(swaps, in: cleaned) == expected)
     }
 
     private func unchanged(_ said: String, _ cleaned: String, vocabulary: [String] = []) {
@@ -34,6 +35,11 @@ struct NameGuardTests {
         check("Ask Chavorn about it.", "Ask Siobhan about it.", "Ask Chavorn about it.")
     }
 
+    @Test func possessivesAreTheSameName() {
+        unchanged("Borrow Chavorn's pen.", "Borrow Siobhan's pen.", vocabulary: ["Siobhan"])
+        check("Borrow Chavorn's pen.", "Borrow Siobhan’s pen.", "Borrow Chavorn’s pen.")
+    }
+
     @Test func aRepeatedNameIsPutBack() {
         check("He said Tuesday but I think he meant Thursday.", "He said Thursday, but I think he meant Thursday.",
               "He said Tuesday, but I think he meant Thursday.")
@@ -43,6 +49,7 @@ struct NameGuardTests {
         unchanged("Book it for Monday, no wait, Tuesday.", "Book it for Tuesday.")
         unchanged("Lunch on Monday at one, sorry, on Friday at one.", "Lunch on Friday at 1.")
         unchanged("Send it to John, sorry, I mean Jane.", "Send it to Jane.")
+        unchanged("Meet at John's place at six. Sorry, I mean Jane.", "Meet at Jane's place at 6.")
     }
 
     @Test func ordinaryEditsStay() {
