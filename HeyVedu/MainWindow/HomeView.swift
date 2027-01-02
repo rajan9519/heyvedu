@@ -344,12 +344,7 @@ private struct ActivityCard: View {
 
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Activity").font(.headline)
-                    Text(summary(dictations: shown.reduce(0) { $0 + $1.dictations }))
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                }
+                Text(summary(dictations: shown.reduce(0) { $0 + $1.dictations })).font(.headline)
                 Spacer()
                 yearMenu
             }
