@@ -344,14 +344,14 @@ private struct ActivityCard: View {
 
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Activity").font(.headline)
-                Spacer()
-                HStack(spacing: 3) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Activity").font(.headline)
                     Text(summary(dictations: shown.reduce(0) { $0 + $1.dictations }))
-                    yearPicker
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                 }
-                .font(.body)
-                .foregroundStyle(.secondary)
+                Spacer()
+                yearMenu
             }
             HStack(alignment: .top, spacing: 4) {
                 weekdayLabels
@@ -444,28 +444,21 @@ private struct ActivityCard: View {
         return Array((min(first, current)...current).reversed())
     }
 
-    private var periodName: String { year.map { String($0) } ?? "the past year" }
-
-    /// The period as part of the summary sentence, in a borderless menu.
-    private var yearPicker: some View {
-        Menu {
-            Picker("Period", selection: $year) {
-                Text("Past Year").tag(Int?.none)
-                ForEach(years, id: \.self) { Text(String($0)).tag(Int?.some($0)) }
-            }
-            .pickerStyle(.inline)
-            .labelsHidden()
-        } label: {
-            HStack(spacing: 2) {
-                Text(periodName)
-                Image(systemName: "chevron.down").imageScale(.small)
+    /// Like GitHub's year list: this year is marked at first, while the calendar shows the
+    /// past year; picking any year, this one included, shows only that year.
+    private var yearMenu: some View {
+        let marked = year ?? Calendar.current.component(.year, from: .now)
+        return Menu(String(marked)) {
+            ForEach(years, id: \.self) { choice in
+                // Not a Picker, which ignores a click on the year already marked.
+                Toggle(String(choice), isOn: Binding { choice == marked } set: { _ in year = choice })
             }
         }
-        // Unlike the borderless style, keeps the arrow after the text.
         .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
+        .buttonStyle(.bordered)
         .fixedSize()
+        .accessibilityLabel("Year")
+        .accessibilityValue(String(marked))
     }
 
     /// Every other weekday, like GitHub, pinned while the calendar scrolls.
@@ -524,7 +517,8 @@ private struct ActivityCard: View {
     }
 
     private func summary(dictations: Int) -> String {
-        dictations == 1 ? "1 dictation in" : "\(dictations.formatted()) dictations in"
+        let count = dictations == 1 ? "1 dictation" : "\(dictations.formatted()) dictations"
+        return "\(count) in \(year.map { String($0) } ?? "the past year")"
     }
 }
 
