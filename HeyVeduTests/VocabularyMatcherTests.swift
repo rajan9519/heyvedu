@@ -80,6 +80,14 @@ struct VocabularyMatcherTests {
         #expect(vocabulary.terms(for: "be patient with the setup") == [])
     }
 
+    @Test func aLeadingDotIsPartOfTheTerm() {
+        let vocabulary = matcher([".NET"])
+        #expect(vocabulary.terms(for: "our net income grew") == [])
+        #expect(vocabulary.terms(for: "a donut") == [])
+        #expect(vocabulary.terms(for: "i write dot net") == [".NET"])
+        #expect(vocabulary.terms(for: "i write .net code") == [".NET"])
+    }
+
     @Test func termsThatWouldBreakTheHeaderAreSkipped() {
         let vocabulary = matcher(["A;B", "[x]", "Figma", "figma"])
         #expect(vocabulary.terms(for: "a b x figma") == ["Figma"])

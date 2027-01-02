@@ -63,6 +63,45 @@ struct DictionaryMatcherTests {
         #expect(m.apply(to: "I write node js and c++") == "I write Node.js and C++")
     }
 
+    @Test(arguments: [
+        (".NET", "Our net income grew.", "Our net income grew."),
+        (".NET", "So...net income grew.", "So...net income grew."),
+        (".NET", "I write .net code.", "I write .NET code."),
+        ("--force", "Use force, then --force.", "Use force, then --force."),
+        ("IT", "Ask IT about it.", "Ask IT about it."),
+        ("US", "Tell us about the US.", "Tell us about the US."),
+        ("Will", "I will ask Will.", "I will ask Will."),
+        ("Apple Pay", "I ate an apple. Pay me back.", "I ate an apple. Pay me back."),
+        ("Apple Pay", "- apple\n- pay rent", "- apple\n- pay rent"),
+        ("Apple Pay", "Use apple pay.", "Use Apple Pay."),
+        ("Dr Pepper", "A dr. pepper, please.", "A Dr Pepper, please."),
+        ("Yahoo! Mail", "Open yahoo! mail.", "Open Yahoo! Mail."),
+    ])
+    func aTermOnlyChangesItself(term: String, text: String, expected: String) {
+        #expect(matcher([(term, [])]).apply(to: text) == expected)
+    }
+
+    @Test func listedAlternativesAlwaysApply() {
+        #expect(matcher([("US", ["us"])]).apply(to: "the us team") == "the US team")
+        #expect(matcher([(".NET", ["dot net"])]).apply(to: "I use dot net.") == "I use .NET.")
+        #expect(matcher([("HeyVedu", ["hey we do"])]).apply(to: "Hey. We do dictation.") == "HeyVedu dictation.")
+    }
+
+    @Test func closingPunctuationIsNotDoubled() {
+        let m = matcher([("U.S.", ["usa"]), ("Yahoo!", [])])
+        #expect(m.apply(to: "In the U.S. now, in the u.s.") == "In the U.S. now, in the U.S.")
+        #expect(m.apply(to: "From the usa. Or usa?") == "From the U.S. Or U.S.?")
+        #expect(m.apply(to: "yahoo! and yahoo is") == "Yahoo! and Yahoo! is")
+    }
+
+    @Test func addressesAreLeftAlone() {
+        let m = matcher([("HeyVedu", ["hey vedu"]), ("ASP.NET", [])])
+        for text in ["Mail rajan@heyvedu.com.", "See https://heyvedu.com/heyvedu.", "Go to heyvedu.com/download now.", "www.heyvedu.com"] {
+            #expect(m.apply(to: text) == text)
+        }
+        #expect(m.apply(to: "heyvedu runs on asp.net") == "HeyVedu runs on ASP.NET")
+    }
+
     @Test func normalizedIgnoresCaseAndSurroundingPunctuation() {
         #expect(DictionaryMatcher.normalized("Hey,  Vedu!") == "hey vedu")
         #expect(DictionaryMatcher.normalized(" , ") == "")

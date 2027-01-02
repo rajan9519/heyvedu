@@ -52,6 +52,18 @@ struct SnippetExpanderTests {
             == "HeyVedu wrote Best,\nRajan\nHeyVedu")
     }
 
+    @Test func triggersMayHoldADictionaryWord() {
+        let dictionary = DictionaryMatcher(entries: [.init(term: "HeyVedu", alternatives: ["hey vedu"])])
+        for trigger in ["my hey vedu link", "my HeyVedu link"] {
+            let e = expander([("one", "1"), (trigger, "https://heyvedu.com")])
+            for text in ["Here is my hey vedu link.", "Here is my HeyVedu link."] {
+                #expect(e.expand(text, dictionary: dictionary) == "Here is https://heyvedu.com.")
+            }
+        }
+        // A trigger that is a number never matches inside another snippet's token.
+        #expect(expander([("sig", "Rajan"), ("0", "zero"), ("hey vedu", "x")]).expand("sig", dictionary: dictionary) == "Rajan")
+    }
+
     @Test func emptySnippetsOnlyApplyTheDictionary() {
         let dictionary = DictionaryMatcher(entries: [.init(term: "the", alternatives: ["teh"])])
         #expect(SnippetExpander.empty.expand("teh end", dictionary: dictionary) == "the end")

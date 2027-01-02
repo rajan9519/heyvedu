@@ -44,10 +44,10 @@ nonisolated struct VocabularyMatcher: Sendable {
             let letters = words.joined()
             // Spelling fixes ("teh" → "the") aren't vocabulary: `DictionaryMatcher` applies them.
             guard term != term.lowercased() || term.contains(where: \.isNumber) else { return nil }
-            // Short terms (acronyms like "BP") are matched exactly only: too many words sound
-            // like them.
+            // Short terms (acronyms like "BP") and ones like ".NET" are matched exactly only:
+            // too many words sound like them.
             let key = PhoneticKey.of(letters)
-            let fuzzy = letters.count >= 4 && key.count >= 2
+            let fuzzy = letters.count >= 4 && key.count >= 2 && !term.hasPrefix(".")
             return Candidate(term: term, words: words, alternatives: alternatives, key: fuzzy ? key : nil,
                              letters: letters, wordCount: words.count)
         }
@@ -126,9 +126,11 @@ nonisolated struct VocabularyMatcher: Sendable {
         }
     }
 
-    /// Lowercase letter-and-digit runs without accents ("Joaquín's" → "joaquins").
+    /// Lowercase letter-and-digit runs without accents ("Joaquín's" → "joaquins"). A leading
+    /// dot is a word, so ".NET" is "dot net" rather than the "net" of "net income".
     static func words(of text: String) -> [String] {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .replacing(/(^|\s)\.(?=\p{L})/) { "\($0.output.1)dot " }
             .replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "’", with: "")
             .split { !($0.isLetter || $0.isNumber) }
             .map(String.init)

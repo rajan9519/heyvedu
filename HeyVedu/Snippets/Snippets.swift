@@ -69,21 +69,29 @@ final class SnippetLibrary {
 nonisolated struct SnippetExpander: Sendable {
     /// Matches triggers.
     let matcher: DictionaryMatcher
+    private let triggers: [String]
     private let expansions: [String]
 
     static let empty = SnippetExpander(snippets: [])
 
     init(snippets: [SnippetLibrary.Snippet]) {
+        var triggers: [String] = []
         var expansions: [String] = []
-        var rules: [DictionaryMatcher.Rule] = []
         for snippet in snippets {
             let expansion = snippet.expansion.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !expansion.isEmpty, !DictionaryMatcher.normalized(snippet.trigger).isEmpty else { continue }
-            rules.append(.init(replacement: Self.token(expansions.count), phrases: [snippet.trigger], adaptsCapital: false))
+            triggers.append(snippet.trigger)
             expansions.append(expansion)
         }
-        matcher = DictionaryMatcher(rules: rules)
+        matcher = Self.matcher(for: triggers)
+        self.triggers = triggers
         self.expansions = expansions
+    }
+
+    private static func matcher(for triggers: [String]) -> DictionaryMatcher {
+        DictionaryMatcher(rules: triggers.enumerated().map { index, trigger in
+            .init(replacement: token(index), phrases: [trigger], adaptsCapital: false)
+        })
     }
 
     /// Replaces triggers with their expansions and applies `dictionary` to everything else.
@@ -91,7 +99,13 @@ nonisolated struct SnippetExpander: Sendable {
     /// becomes exactly the expansion.
     func expand(_ text: String, dictionary: DictionaryMatcher) -> String {
         guard !matcher.isEmpty else { return dictionary.apply(to: text) }
-        let marked = dictionary.apply(to: matcher.apply(to: text))
+        var marked = dictionary.apply(to: matcher.apply(to: text))
+        // A dictionary word in a trigger may be spelled either way, here and in `text`: cleanup
+        // writes "my hey vedu link" as "my HeyVedu link".
+        if !dictionary.isEmpty {
+            let respelled = triggers.map(dictionary.apply(to:))
+            marked = (respelled == triggers ? matcher : Self.matcher(for: respelled)).apply(to: marked)
+        }
         let bare = marked.trimmingCharacters(in: Self.surrounding)
         if let index = Self.index(ofToken: bare) { return expansions[index] }
 

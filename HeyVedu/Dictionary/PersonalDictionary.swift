@@ -69,11 +69,18 @@ final class PersonalDictionary {
 
 /// Immutable, precompiled matcher that rewrites spoken phrases. Built from dictionary
 /// entries, and from snippets (`SnippetExpander`).
+///
+/// A term's own spelling only changes text that is clearly the term: never an ordinary word
+/// ("it" for IT, "net" for .NET) or words of two sentences ("an apple. Pay me"). Phrases the
+/// user listed are mishearings, so they match whatever punctuation came between their words.
+/// Nothing changes part of a web or email address.
 nonisolated struct DictionaryMatcher: Sendable {
     /// Phrases that are all rewritten to `replacement`.
     struct Rule: Sendable {
         var replacement: String
         var phrases: [String]
+        /// The replacement's own spelling, matched strictly so that only its case is fixed.
+        var spelling: String?
         /// A lowercase-only replacement takes the matched text's leading capital.
         var adaptsCapital = true
     }
@@ -97,7 +104,7 @@ nonisolated struct DictionaryMatcher: Sendable {
         self.init(rules: entries.map { entry in
             let term = entry.term.trimmingCharacters(in: .whitespacesAndNewlines)
             // The term itself is matched too, so "heyvedu" is fixed to "HeyVedu".
-            return Rule(replacement: term, phrases: [term] + entry.alternatives)
+            return Rule(replacement: term, phrases: entry.alternatives, spelling: term)
         })
     }
 
@@ -111,12 +118,16 @@ nonisolated struct DictionaryMatcher: Sendable {
             let index = terms.count
             terms.append(rule.replacement)
             adaptsCapital.append(rule.adaptsCapital)
-            for phrase in rule.phrases {
+            for (phrase, isSpelling) in rule.phrases.map({ ($0, false) }) + (rule.spelling.map { [($0, true)] } ?? []) {
                 let words = Self.words(of: phrase)
-                guard !words.isEmpty else { continue }
+                guard let first = words.first else { continue }
+                if isSpelling, words.count == 1, Self.functionWords.contains(first.lowercased()) { continue }
                 // The first entry claiming a phrase wins.
                 guard seen.insert(Self.normalized(phrase)).inserted else { continue }
-                let body = words.map(NSRegularExpression.escapedPattern(for:)).joined(separator: Self.separator)
+                var body = isSpelling ? Self.strictPattern(for: phrase)
+                    : words.map(NSRegularExpression.escapedPattern(for:)).joined(separator: Self.separator)
+                // ".NET" isn't the end of "so...net income".
+                if Self.startsWithSymbol(first) { body = #"(?<![.\-])"# + body }
                 patterns.append(Pattern(entryIndex: index, source: body))
             }
         }
@@ -128,10 +139,11 @@ nonisolated struct DictionaryMatcher: Sendable {
         if patterns.isEmpty {
             regex = nil
         } else {
-            // Letters and digits on either side mean the phrase is part of a longer word.
+            // Letters and digits on either side mean the phrase is part of a longer word, and
+            // U+E000 that it's the number of a snippet's token.
             let alternation = patterns.map { "(\($0.source))" }.joined(separator: "|")
             regex = try? NSRegularExpression(
-                pattern: #"(?<![\p{L}\p{N}])(?:"# + alternation + #")(?![\p{L}\p{N}])"#,
+                pattern: #"(?<![\p{L}\p{N}\x{E000}])(?:"# + alternation + #")(?![\p{L}\p{N}])"#,
                 options: [.caseInsensitive])
         }
     }
@@ -143,8 +155,11 @@ nonisolated struct DictionaryMatcher: Sendable {
         let source = text as NSString
         let result = NSMutableString()
         var cursor = 0
-        for match in regex.matches(in: text, range: NSRange(location: 0, length: source.length)) {
+        let whole = NSRange(location: 0, length: source.length)
+        let addresses = Self.address?.matches(in: text, range: whole).map(\.range) ?? []
+        for match in regex.matches(in: text, range: whole) {
             guard let index = entryIndex(of: match) else { continue }
+            if addresses.contains(where: { $0.length > match.range.length && NSUnionRange($0, match.range) == $0 }) { continue }
             result.append(source.substring(with: NSRange(location: cursor, length: match.range.location - cursor)))
             let matched = source.substring(with: match.range)
             var term = terms[index]
@@ -153,6 +168,13 @@ nonisolated struct DictionaryMatcher: Sendable {
             }
             result.append(term)
             cursor = match.range.location + match.range.length
+            // The term's own closing punctuation may already be there: "U.S" in "the U.S. now".
+            for mark in term.reversed().prefix(while: { Self.edgePunctuation.contains($0) }).reversed() {
+                let mark = String(mark) as NSString
+                guard cursor + mark.length <= source.length,
+                      source.substring(with: NSRange(location: cursor, length: mark.length)) == mark as String else { break }
+                cursor += mark.length
+            }
         }
         result.append(source.substring(from: cursor))
         return result as String
@@ -167,7 +189,40 @@ nonisolated struct DictionaryMatcher: Sendable {
 
     /// Between a phrase's words: whitespace and the punctuation that speech recognition and
     /// cleanup add or drop freely, so "hey we do" also matches "Hey, we do." and "Hey. We do".
-    private static let separator = #"[\s,.;:!?\-–—]+"#
+    /// Not a line break, which cleanup puts between list items and paragraphs.
+    private static let separator = #"(?:[,.;:!?\-–—]|[^\S\r\n])+"#
+    /// The same without the end of a sentence.
+    private static let separatorInSentence = #"(?:[,;:\-–—]|[^\S\r\n]|[.!?](?!\s))+"#
+
+    /// Words whose lowercase form is nearly always the ordinary word, so a term like "IT" or
+    /// "US" must not recapitalize them. Vedu Scribe is told about such terms and decides.
+    private static let functionWords: Set<String> = [
+        "a", "am", "an", "and", "are", "as", "at", "be", "but", "by", "can", "do", "for", "go", "he", "her", "him",
+        "his", "i", "if", "in", "is", "it", "its", "may", "me", "my", "no", "not", "of", "on", "or", "our", "out",
+        "she", "so", "that", "the", "them", "they", "this", "to", "up", "us", "was", "we", "what", "when", "who",
+        "why", "will", "with", "you",
+    ]
+
+    /// Titles written with a full stop that doesn't end a sentence.
+    private static let abbreviations: Set<String> = ["dr", "mr", "mrs", "ms", "prof", "st", "mt", "ft", "vs"]
+
+    /// Web and email addresses.
+    private static let address = try? NSRegularExpression(
+        pattern: #"(?:https?://|www\.)\S+|[\w.+%-]+@[\w-]+(?:\.[\w-]+)+|"#
+            + #"(?<![\w.])[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|io|ai|dev|app|co|in|uk|eu|edu|gov|me|info|tv|so|sh|xyz)\b(?:/\S*)?"#)
+
+    /// A term's own spelling, whose words may only be split by a sentence end if the term
+    /// has one there itself ("Yahoo! Mail") or the word is a title ("Dr. Pepper").
+    private static func strictPattern(for term: String) -> String {
+        var pattern = "", separator = ""
+        for word in term.split(whereSeparator: \.isWhitespace) {
+            guard let trimmed = words(of: String(word)).first else { continue }
+            pattern += separator + NSRegularExpression.escapedPattern(for: trimmed)
+            let endsLikeSentence = word.last.map { ".!?".contains($0) } == true || abbreviations.contains(trimmed.lowercased())
+            separator = endsLikeSentence ? Self.separator : separatorInSentence
+        }
+        return pattern
+    }
 
     /// How two phrases compare for matching: same words, ignoring case and punctuation
     /// around them. Equal results mean the phrases match the same speech.
@@ -176,11 +231,18 @@ nonisolated struct DictionaryMatcher: Sendable {
     }
 
     /// Whitespace-separated words of a phrase, without surrounding punctuation
-    /// ("Hey," → "Hey"). Inner punctuation stays ("C++", "Node.js", "e-mail").
+    /// ("Hey," → "Hey"). Inner punctuation stays ("C++", "Node.js", "e-mail"), and so does a
+    /// leading dot or dash, without which ".NET" or "--force" would be another word.
     private static func words(of phrase: String) -> [String] {
         phrase.split(whereSeparator: \.isWhitespace).compactMap { word in
-            let trimmed = word.trimmingCharacters(in: CharacterSet(charactersIn: ",.;:!?\"“”()-–—"))
-            return trimmed.isEmpty ? nil : trimmed
+            guard let start = word.firstIndex(where: { !edgePunctuation.contains($0) }),
+                  let end = word.lastIndex(where: { !edgePunctuation.contains($0) }) else { return nil }
+            let symbols = word[..<start].reversed().prefix { ".-".contains($0) }.reversed()
+            return String(symbols) + word[start...end]
         }
     }
+
+    private static let edgePunctuation: Set<Character> = Set(",.;:!?\"“”()-–—")
+
+    private static func startsWithSymbol(_ word: String) -> Bool { word.first.map { ".-".contains($0) } == true }
 }
