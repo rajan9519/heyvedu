@@ -309,21 +309,22 @@ private struct StatTile: View {
     }
 }
 
-/// A GitHub-style calendar of words dictated per day in one calendar year, this one by
-/// default, with month and weekday labels. Cells grow to fill wide windows; narrow ones
-/// scroll sideways instead of squeezing, starting at the latest week.
+/// A GitHub-style calendar of words dictated per day over the past year, or in one calendar
+/// year when the user picks it, with month and weekday labels. Cells grow to fill wide
+/// windows; narrow ones scroll sideways instead of squeezing, starting at the latest week.
 private struct ActivityCard: View {
     let stats: DictationStats
 
     @State private var width: CGFloat = 0
-    @State private var year = Calendar.current.component(.year, from: .now)
+    /// The calendar year picked; nil shows the past year.
+    @State private var year: Int?
     /// The day under the pointer; its tip shows at once, unlike `.help`'s system delay.
     @State private var hovered: Date?
     @State private var tipWidth: CGFloat = 0
 
     private let gap: CGFloat = 3
     private let minCell: CGFloat = 10
-    /// Big enough to fill a wide window, small enough that early January doesn't look odd.
+    /// Big enough to fill a wide window.
     private let maxCell: CGFloat = 22
     private let legendCell: CGFloat = 11
     private let weekdayColumn: CGFloat = 30
@@ -422,10 +423,11 @@ private struct ActivityCard: View {
             .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
     }
 
-    /// Fills the available width, within limits; below the minimum the calendar scrolls.
+    /// A full year fills the available width, within limits; below the minimum the calendar
+    /// scrolls. A year that has just begun gets the same cells, so the card keeps its height.
     private var cell: CGFloat {
-        let weeks = CGFloat(weekCount)
-        guard width > 0, weeks > 0 else { return minCell }
+        let weeks = CGFloat(max(53, ActivityRange(year: year)?.weekCount ?? 0))
+        guard width > 0 else { return minCell }
         return min(maxCell, max(minCell, (width + gap) / weeks - gap))
     }
 
@@ -442,28 +444,28 @@ private struct ActivityCard: View {
         return Array((min(first, current)...current).reversed())
     }
 
-    /// The year as part of the summary sentence; a borderless menu of years once there's history.
-    @ViewBuilder private var yearPicker: some View {
-        let years = self.years
-        if years.count > 1 {
-            Menu {
-                Picker("Year", selection: $year) {
-                    ForEach(years, id: \.self) { Text(String($0)).tag($0) }
-                }
-                .pickerStyle(.inline)
-                .labelsHidden()
-            } label: {
-                HStack(spacing: 2) {
-                    Text(String(year))
-                    Image(systemName: "chevron.down").imageScale(.small)
-                }
+    private var periodName: String { year.map { String($0) } ?? "the past year" }
+
+    /// The period as part of the summary sentence, in a borderless menu.
+    private var yearPicker: some View {
+        Menu {
+            Picker("Period", selection: $year) {
+                Text("Past Year").tag(Int?.none)
+                ForEach(years, id: \.self) { Text(String($0)).tag(Int?.some($0)) }
             }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
-        } else {
-            Text(String(year))
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } label: {
+            HStack(spacing: 2) {
+                Text(periodName)
+                Image(systemName: "chevron.down").imageScale(.small)
+            }
         }
+        // Unlike the borderless style, keeps the arrow after the text.
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
     }
 
     /// Every other weekday, like GitHub, pinned while the calendar scrolls.
@@ -484,21 +486,10 @@ private struct ActivityCard: View {
 
     /// Month names over the week each month starts in.
     private func monthLabels(_ columns: [[Date?]]) -> some View {
-        let calendar = Calendar.current
-        var labels: [(column: Int, text: String)] = []
-        var previousMonth: Int?
-        for (index, column) in columns.enumerated() {
-            guard let first = column.compactMap({ $0 }).first else { continue }
-            let month = calendar.component(.month, from: first)
-            if month != previousMonth {
-                labels.append((index, first.formatted(.dateTime.month(.abbreviated))))
-            }
-            previousMonth = month
-        }
-
+        let labels = ActivityRange.monthColumns(columns)
         return ZStack(alignment: .topLeading) {
             ForEach(labels, id: \.column) { label in
-                Text(label.text)
+                Text(label.first.formatted(.dateTime.month(.abbreviated)))
                     .fixedSize()
                     .offset(x: CGFloat(label.column) * (cell + gap))
             }
@@ -508,37 +499,7 @@ private struct ActivityCard: View {
         .frame(width: CGFloat(columns.count) * (cell + gap) - gap, height: monthRow, alignment: .topLeading)
     }
 
-    /// One array per week of `year`, oldest first, through today for the current year; nil
-    /// for days outside the year or after today.
-    private var columns: [[Date?]] {
-        guard let range = shownRange else { return [] }
-        let calendar = Calendar.current
-        return (0..<weekCount).map { column in
-            let weekStart = calendar.date(byAdding: .weekOfYear, value: column, to: range.firstWeek) ?? range.firstWeek
-            return (0..<7).map { offset in
-                let date = calendar.date(byAdding: .day, value: offset, to: weekStart) ?? weekStart
-                return date < range.first || date > range.last ? nil : date
-            }
-        }
-    }
-
-    private var weekCount: Int {
-        guard let range = shownRange else { return 0 }
-        let days = Calendar.current.dateComponents([.day], from: range.firstWeek, to: range.last).day ?? 0
-        return days / 7 + 1
-    }
-
-    /// The first and last day shown, and the start of the week holding the first.
-    private var shownRange: (first: Date, last: Date, firstWeek: Date)? {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: .now)
-        guard let first = calendar.date(from: DateComponents(year: year, month: 1, day: 1)),
-              let nextYear = calendar.date(byAdding: .year, value: 1, to: first),
-              let lastOfYear = calendar.date(byAdding: .day, value: -1, to: nextYear),
-              first <= today else { return nil }
-        let firstWeek = calendar.dateInterval(of: .weekOfYear, for: first)?.start ?? first
-        return (first, min(today, lastOfYear), firstWeek)
-    }
+    private var columns: [[Date?]] { ActivityRange(year: year)?.weeks() ?? [] }
 
     @ViewBuilder private func dayCell(_ date: Date?, busiest: Int) -> some View {
         if let date {
