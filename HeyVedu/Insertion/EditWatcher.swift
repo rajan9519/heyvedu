@@ -13,6 +13,10 @@ import ApplicationServices
 /// holds (the field was sent and cleared, text elsewhere was edited, the field went away).
 /// The last version seen is reported if it differs from what was pasted.
 ///
+/// What the user types before or after the dictation isn't an edit of it and is never
+/// reported, even when nothing else in the field marks where the dictation ends
+/// (`editedDictation`).
+///
 /// Silent and best effort: fields that Accessibility can't read, or whose value doesn't
 /// contain the pasted text as pasted, are not watched. Nothing is shown to the user.
 final class EditWatcher {
@@ -61,10 +65,11 @@ final class EditWatcher {
             changes?.stop()
             let end = Task.isCancelled ? "next dictation" : tracker.isOver ? tracker.endReason : "time limit"
             DebugTrace.write("edits: stopped (\(end)) after \(notified) notifications, \(tracker.changes) changes seen")
-            guard Self.isEdit(tracker.latest, of: inserted) else { return }
+            guard let edited = Self.editedDictation(in: tracker.latest, inserted: inserted),
+                  Self.isEdit(edited, of: inserted) else { return }
             // Lengths only — never the text itself.
-            DebugTrace.write("edits: \(inserted.count) → \(tracker.latest.count) characters")
-            onEdited(tracker.latest)
+            DebugTrace.write("edits: \(inserted.count) → \(edited.count) characters")
+            onEdited(edited)
         }
     }
 
@@ -163,6 +168,68 @@ final class EditWatcher {
               value.substring(from: value.length - suffix) == after else { return nil }
         let span = value.substring(with: NSRange(location: prefix, length: value.length - prefix - suffix))
         return span.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : span
+    }
+
+    /// Words added in one place beyond those they replace, for the text to still be an edit.
+    private static let maximumAddedWords = 3
+
+    /// The part of `span` that is the dictation, without what was typed before or after it. Nil
+    /// when it isn't recognizably the dictation any more: another message, a placeholder, or new
+    /// writing in the middle of it. When in doubt text is left out, so some edits are missed.
+    static func editedDictation(in span: String, inserted: String) -> String? {
+        let old = words(in: inserted), all = words(in: span)
+        guard let firstOld = old.first, let lastOld = old.last else { return nil }
+        // Anything further on can't be part of it.
+        let new = all.prefix(old.count * 2 + 50)
+        let pairs = matches(old.map(\.key), new.map(\.key))
+        guard let first = pairs.first, let last = pairs.last, pairs.count * 2 >= old.count else { return nil }
+        for (a, b) in zip(pairs, pairs.dropFirst())
+        where b.new - a.new > b.old - a.old + maximumAddedWords { return nil }
+
+        // Replaced words at either end count for as many words as were there.
+        let start = max(0, first.new - first.old)
+        let end = min(all.count - 1, last.new + old.count - 1 - last.old)
+        // Where something was cut off, the dictation's own punctuation ends it.
+        let head: Substring = start == 0 ? span[..<all[start].range.lowerBound] : inserted[..<firstOld.range.lowerBound]
+        let tail: Substring = end == all.count - 1 ? span[all[end].range.upperBound...] : inserted[lastOld.range.upperBound...]
+        let body = span[all[start].range.lowerBound..<all[end].range.upperBound]
+        return String(head + body + tail)
+    }
+
+    /// Runs of letters and digits, so "today.Then" is two words.
+    private static func words(in text: String) -> [(key: String, range: Range<String.Index>)] {
+        var words: [(key: String, range: Range<String.Index>)] = []
+        // By word first, for languages written without spaces.
+        text.enumerateSubstrings(in: text.startIndex..., options: [.byWords, .substringNotRequired]) { _, range, _, _ in
+            for part in text[range].split(whereSeparator: { !$0.isLetter && !$0.isNumber && !"'’".contains($0) }) {
+                words.append((part.lowercased(), part.startIndex..<part.endIndex))
+            }
+        }
+        return words
+    }
+
+    /// Index pairs of the words both lists share in order (their longest common subsequence), as
+    /// early in `new` as possible: a word of the dictation typed again after it isn't part of it.
+    private static func matches(_ old: [String], _ new: [String]) -> [(old: Int, new: Int)] {
+        var lengths = Array(repeating: Array(repeating: 0, count: new.count + 1), count: old.count + 1)
+        for i in old.indices.reversed() {
+            for j in new.indices.reversed() {
+                lengths[i][j] = old[i] == new[j] ? lengths[i + 1][j + 1] + 1 : max(lengths[i + 1][j], lengths[i][j + 1])
+            }
+        }
+        var pairs: [(old: Int, new: Int)] = []
+        var i = 0, j = 0
+        while i < old.count, j < new.count {
+            if old[i] == new[j] {
+                pairs.append((i, j))
+                i += 1; j += 1
+            } else if lengths[i + 1][j] >= lengths[i][j + 1] {
+                i += 1
+            } else {
+                j += 1
+            }
+        }
+        return pairs
     }
 
     /// Whether `edited` differs from `inserted` by more than surrounding whitespace.
